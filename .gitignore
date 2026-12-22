@@ -1,0 +1,16 @@
+# SwiftPM & Build Artifacts
+.build/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+.dmg-staging/
+
+# Compiled macOS App Bundle (built via ./build.sh or ./package-dmg.sh)
+Wall-E.app/
+
+# macOS Finder / System Files
+.DS_Store
+._*
+*.swp
+*~

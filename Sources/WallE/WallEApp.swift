@@ -1,0 +1,125 @@
+import AppKit
+import SwiftUI
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    var onRequestOpenLibrary: (() -> Void)?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+        WallpaperEngine.shared.start()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        onRequestOpenLibrary?()
+        return true
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        WallpaperEngine.shared.shutdown()
+    }
+}
+
+@main
+struct WallEApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @StateObject private var engine = WallpaperEngine.shared
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Scene {
+        MenuBarExtra("Wall-E", systemImage: menuBarIconName) {
+            menuBarContent
+                .onAppear {
+                    appDelegate.onRequestOpenLibrary = { openLibraryWindow() }
+                }
+        }
+
+        Window("Wall-E Library", id: "library") {
+            LibraryView(engine: engine)
+                .onAppear {
+                    appDelegate.onRequestOpenLibrary = { openLibraryWindow() }
+                }
+        }
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 1060, height: 680)
+        .windowResizability(.contentMinSize)
+    }
+
+    private var menuBarIconName: String {
+        if engine.isEffectivelyPaused {
+            return "pause.rectangle"
+        }
+        return "sparkles.rectangle.stack"
+    }
+
+    @ViewBuilder
+    private var menuBarContent: some View {
+        Text("Active: \(engine.activeWallpaperSummaryName)")
+            .font(.headline)
+
+        if let reason = engine.smartPauseStatusReason {
+            Text("Smart Paused (\(reason))")
+        }
+
+        Divider()
+
+        Button(engine.settings.isManuallyPaused ? "Resume Wallpaper" : "Pause Wallpaper") {
+            engine.toggleManualPlayPause()
+        }
+        .keyboardShortcut("p", modifiers: [.command])
+
+        Toggle(
+            "Mute Audio",
+            isOn: Binding(
+                get: { engine.settings.isMuted },
+                set: { _ in engine.toggleMute() }
+            )
+        )
+
+        Toggle(
+            "Mouse Tracking",
+            isOn: Binding(
+                get: { engine.settings.isMouseTrackingEnabled },
+                set: { _ in engine.toggleMouseTracking() }
+            )
+        )
+
+        Toggle(
+            "Smart Pause",
+            isOn: Binding(
+                get: { engine.settings.isSmartPauseEnabled },
+                set: { _ in engine.toggleSmartPause() }
+            )
+        )
+
+        Divider()
+
+        Button("Open Library…") {
+            openLibraryWindow()
+        }
+        .keyboardShortcut("l", modifiers: [.command])
+
+        Button("Reload Scene") {
+            engine.reloadAllScenes()
+        }
+        .keyboardShortcut("r", modifiers: [.command])
+
+        Divider()
+
+        Button("Quit Wall-E") {
+            NSApp.terminate(nil)
+        }
+        .keyboardShortcut("q", modifiers: [.command])
+    }
+
+    private func openLibraryWindow() {
+        openWindow(id: "library")
+        NSApp.activate(ignoringOtherApps: true)
+        DispatchQueue.main.async {
+            NSApp.activate(ignoringOtherApps: true)
+            for window in NSApp.windows where window.title == "Wall-E Library" {
+                window.makeKeyAndOrderFront(nil)
+            }
+        }
+    }
+}

@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wall-E — Technical &amp; User Documentation</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 13mm 15mm 14mm 15mm;
+    }
+
+    :root {
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --ink-soft: #6b7280;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-2: #7c3aed;
+      --dark-bg: #0b0f1a;
+      --dark-card: #121829;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--surface);
+      font-size: 9.15pt;
+      line-height: 1.45;
+    }
+
+    /* Cover Banner */
+    .hero {
+      background: radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.28), transparent 48%),
+                  radial-gradient(circle at 86% 78%, rgba(139, 92, 246, 0.32), transparent 52%),
+                  linear-gradient(135deg, #070b14 0%, #11162b 58%, #0a1426 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .hero-icon {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 7.5pt;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e0f2fe;
+    }
+
+    .hero h1 {
+      font-size: 24pt;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .hero-sub {
+      font-size: 10.5pt;
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 520px;
+    }
+
+    .hero-meta {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      font-size: 8pt;
+    }
+
+    .hero-meta div span {
+      display: block;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 7pt;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .hero-meta div strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Section Headings */
+    h2 {
+      font-size: 13pt;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.25px;
+      margin-top: 13px;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      break-after: avoid;
+    }
+
+    h2 .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 8.5pt;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 10.2pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      break-after: avoid;
+    }
+
+    p {
+      margin-bottom: 7px;
+      color: var(--ink-muted);
+    }
+
+    ul, ol {
+      margin-left: 18px;
+      margin-bottom: 8px;
+      color: var(--ink-muted);
+    }
+
+    li {
+      margin-bottom: 3.5px;
+    }
+
+    li strong {
+      color: var(--ink);
+    }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 8px 0 10px;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8.5px 10px;
+      break-inside: avoid;
+    }
+
+    .card-title {
+      font-size: 9.2pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card p {
+      font-size: 8.4pt;
+      line-height: 1.44;
+      margin-bottom: 0;
+    }
+
+    .tag {
+      font-size: 7pt;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .tag-blue { background: #dbeafe; color: #1d4ed8; }
+    .tag-purple { background: #ede9fe; color: #6d28d9; }
+    .tag-green { background: #dcfce7; color: #15803d; }
+    .tag-amber { background: #fef3c7; color: #b45309; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 9px;
+      padding: 8.5px 12px;
+      margin: 8px 0 10px;
+      border-left: 3.5px solid var(--accent);
+      background: #eff6ff;
+      break-inside: avoid;
+    }
+
+    .callout-warn {
+      border-left-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .callout-title {
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .callout p, .callout li {
+      font-size: 8.6pt;
+      color: #374151;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 8.5pt;
+      break-inside: avoid;
+    }
+
+    th {
+      text-align: left;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 6.5px 9px;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+
+    td {
+      padding: 6px 9px;
+      border-bottom: 1px solid #e5e7eb;
+      color: #374151;
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Code */
+    code {
+      font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 8.2pt;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 4.5px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin: 7px 0 10px;
+      font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 7.9pt;
+      line-height: 1.46;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      break-inside: avoid;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .diagram-box {
+      background: #0b1020;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 10px 0 14px;
+      border: 1px solid #1e293b;
+      break-inside: avoid;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.8pt;
+      color: var(--ink-soft);
+    }
+
+    kbd {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      font-size: 7.8pt;
+      font-weight: 600;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: COVER & OVERVIEW ==================== -->
+  <div class="hero">
+    <div class="hero-top">
+      <svg class="hero-icon" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0b1024"/>
+            <stop offset="55%" stop-color="#18143a"/>
+            <stop offset="100%" stop-color="#0b1b30"/>
+          </linearGradient>
+          <radialGradient id="g1" cx="30%" cy="28%" r="55%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="g2" cx="72%" cy="74%" r="52%">
+            <stop offset="0%" stop-color="#a855f7" stop-opacity="0.70"/>
+            <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#bg)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+        <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#g1)"/>
+        <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#g2)"/>
+        <rect x="24" y="34" width="72" height="52" rx="10" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.42)" stroke-width="1.8"/>
+        <path d="M60 40 Q64 56 80 60 Q64 64 60 80 Q56 64 40 60 Q56 56 60 40 Z" fill="#ffffff"/>
+        <circle cx="80" cy="46" r="2.2" fill="#bae6fd"/>
+        <circle cx="40" cy="73" r="1.8" fill="#ddd6fe"/>
+      </svg>
+      <div>
+        <div class="hero-badges">
+          <span class="pill">macOS 14+ Native</span>
+          <span class="pill">Universal Binary (Apple Silicon &amp; Intel)</span>
+          <span class="pill">Version 1.0.0</span>
+        </div>
+        <h1>Wall-E Documentation</h1>
+        <div class="hero-sub">
+          Native macOS Live Wallpaper Engine supporting 4K Videos, Interactive Three.js / WebGL Scenes, and Steam Workshop Wallpaper Engine Archives.
+        </div>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <div><span>Bundle ID</span><strong>com.wall-e.app</strong></div>
+      <div><span>Stack</span><strong>Swift · AppKit · SwiftUI</strong></div>
+      <div><span>Renderers</span><strong>AVFoundation · WebKit</strong></div>
+      <div><span>Installer</span><strong>Wall-E-1.0.0.dmg</strong></div>
+    </div>
+  </div>
+
+  <p>
+    <strong>Wall-E</strong> is a lightweight, zero-Electron live wallpaper engine crafted specifically for macOS. It pins borderless, click-through hardware-accelerated windows directly to the desktop window level behind your icons and widgets, while automatically syncing macOS's translucent menu bar tint, tracking cursor motion at 60fps, and protecting battery life with intelligent per-display Smart Pause.
+  </p>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title"><span class="tag tag-blue">Video</span> Gapless 4K Playback</div>
+      <p>Hardware-decoded <code>.mp4</code>, <code>.mov</code>, <code>.m4v</code> via <code>AVQueuePlayer</code> + <code>AVPlayerLooper</code> (plus <code>.webm</code> support) with volume, mute, and 0.5x–2.0x speed.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="tag tag-purple">Web / 3D</span> Interactive WebGL</div>
+      <p>Custom <code>wallpaper://local/</code> scheme with full MIME types and zero CORS issues. Delivers 60fps cursor tracking to Three.js and Canvas scenes.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="tag tag-green">Workshop</span> Scene Engine</div>
+      <p>Native <code>scene.pkg</code> unpacker, <code>.tex</code> LZ4/DXT/RGBA decoder, <code>.mdl</code> puppet keyframe animator, and live <code>project.json</code> property inspector.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="tag tag-amber">Battery</span> Smart Pause</div>
+      <p>Auto-pauses each display independently when covered &ge;95% by app windows, on Low Power Mode, display sleep, or screen lock.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="tag tag-blue">Displays</span> Multi-Monitor</div>
+      <p>Manages one desktop window per connected display, hot-plugs monitors cleanly, and syncs macOS's menu bar theme automatically.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="tag tag-purple">UI</span> Minimalist Glass</div>
+      <p>Native macOS vibrancy sidebar, edge-to-edge artwork gallery, floating frosted-glass control dock, and slide-over property configurator.</p>
+    </div>
+  </div>
+
+  <h2><span class="num">1</span> Installation &amp; Distributing to Other Macs</h2>
+
+  <h3>System Requirements</h3>
+  <ul>
+    <li><strong>Operating System:</strong> macOS 14.0 (Sonoma) or newer (fully tested on macOS Sequoia 15+).</li>
+    <li><strong>Processor:</strong> Universal Binary — runs natively on both <strong>Apple Silicon (M1 / M2 / M3 / M4)</strong> and <strong>Intel (x86_64)</strong> Macs.</li>
+    <li><strong>Dependencies:</strong> None required for end users. Just install <code>Wall-E.app</code> from <code>Wall-E-1.0.0.dmg</code>.</li>
+  </ul>
+
+  <h3>Installing via <code>Wall-E-1.0.0.dmg</code></h3>
+  <ol>
+    <li>Double-click <strong><code>Wall-E-1.0.0.dmg</code></strong> on any Mac to mount the installer volume.</li>
+    <li>Drag <strong><code>Wall-E.app</code></strong> onto the <strong><code>Applications</code></strong> folder shortcut inside the disk image.</li>
+    <li>Eject the disk image and open <strong>Wall-E</strong> from <code>/Applications</code> (or Spotlight).</li>
+    <li>On first launch, Wall-E automatically starts the bundled interactive <em>Cosmic Nebula</em> 3D wallpaper and places its sparkles icon in the top-right macOS menu bar.</li>
+  </ol>
+
+  <div class="callout callout-warn">
+    <div class="callout-title">First Launch on Another Mac (macOS Gatekeeper Notice)</div>
+    <p style="margin-bottom:4px;">
+      Because <code>Wall-E.app</code> is ad-hoc code-signed (without a paid Apple Developer ID notarization certificate), macOS Gatekeeper may display <em>"Wall-E cannot be verified"</em> or <em>"Wall-E is damaged"</em> when downloaded or copied to another Mac via AirDrop, messaging, or cloud storage. Unlock it once using either method:
+    </p>
+    <ul style="margin-bottom:0;">
+      <li><strong>Method A (System Settings):</strong> Right-click <code>Wall-E.app</code> in <code>/Applications</code> &rarr; <strong>Open</strong>. On macOS 15+, open <strong>System Settings &rarr; Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong>.</li>
+      <li><strong>Method B (Terminal — fastest):</strong> Clear the download quarantine attribute and launch immediately:
+        <code>xattr -cr /Applications/Wall-E.app &amp;&amp; open /Applications/Wall-E.app</code>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ==================== PAGE 2: USER GUIDE & WORKSHOP ==================== -->
+  <div class="page-break"></div>
+
+  <h2><span class="num">2</span> User Guide &amp; Interface Overview</h2>
+
+  <h3>Menu Bar Controller</h3>
+  <p>
+    Wall-E runs as a clean macOS agent app (<code>LSUIElement = true</code>) with zero Dock clutter. Click the <strong>Wall-E</strong> icon (stacked sparkles) in your top-right menu bar at any time:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%;">Control / Menu Item</th>
+        <th style="width:14%;">Shortcut</th>
+        <th>Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Active Status Header</strong></td>
+        <td>—</td>
+        <td>Displays the active wallpaper name (or multi-display summary) and live Smart Pause reason when auto-paused.</td>
+      </tr>
+      <tr>
+        <td><strong>Pause / Resume Wallpaper</strong></td>
+        <td><kbd>&#8984;P</kbd></td>
+        <td>Manually pauses or resumes all video renderers, WebGL animation loops, and ambient scene audio.</td>
+      </tr>
+      <tr>
+        <td><strong>Mute Audio</strong></td>
+        <td>—</td>
+        <td>Quickly mutes/unmutes video soundtracks and ambient Wallpaper Engine scene audio (muted by default).</td>
+      </tr>
+      <tr>
+        <td><strong>Mouse Tracking</strong></td>
+        <td>—</td>
+        <td>Enables or disables the 60fps global cursor monitor for interactive Three.js and parallax scenes.</td>
+      </tr>
+      <tr>
+        <td><strong>Smart Pause</strong></td>
+        <td>—</td>
+        <td>Toggles automatic battery/occlusion pausing on or off globally.</td>
+      </tr>
+      <tr>
+        <td><strong>Open Library…</strong></td>
+        <td><kbd>&#8984;L</kbd></td>
+        <td>Opens the frosted-glass Wall-E Library window. (Re-opening <code>Wall-E.app</code> from Finder/Spotlight also opens it.)</td>
+      </tr>
+      <tr>
+        <td><strong>Reload Scene</strong></td>
+        <td><kbd>&#8984;R</kbd></td>
+        <td>Force-reloads all active displays from disk—useful while developing custom HTML/Three.js scenes.</td>
+      </tr>
+      <tr>
+        <td><strong>Quit Wall-E</strong></td>
+        <td><kbd>&#8984;Q</kbd></td>
+        <td>Cleanly stops monitors, releases renderers, closes desktop windows, and exits.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Frosted-Glass Library Window</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Left Vibrancy Sidebar</div>
+      <p>Filter by <strong>All Wallpapers</strong>, <strong>Animated Scenes</strong>, <strong>Videos</strong>, or <strong>Web &amp; 3D</strong>. Pick a target monitor (<strong>All Displays</strong> or any connected screen) to assign independent wallpapers per screen.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Floating Glass Control Dock</div>
+      <p>Hovering cleanly at the bottom of the gallery for instant play/pause, reload, active wallpaper readout, volume slider, and <code>0.5x–2.0x</code> playback speed control.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Edge-to-Edge Gallery Cards</div>
+      <p>Auto-generated thumbnails (<code>AVAssetImageGenerator</code> for videos, live <code>WKWebView</code> snapshots for web, and <code>preview.jpg</code> for Workshop scenes). Click any card to apply; hover for quick Configure and Remove actions.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Slide-Over Property Configurator</div>
+      <p>Click <strong>Configure</strong> (top-right pill or card slider icon) to tweak <code>project.json</code> sliders, RGB color pickers, toggles, dropdowns, text fields, and custom files live in real time.</p>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <h2><span class="num">3</span> Importing Wallpapers &amp; Steam Workshop (<code>431960</code>)</h2>
+
+  <p>
+    Drag and drop files or folders anywhere onto the Wall-E Library window, or click <strong>+ Import Wallpapers</strong>. All imported assets are copied safely into <code>~/Library/Application Support/Wall-E/Wallpapers/</code> and restored automatically on next launch.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24%;">Format / Source</th>
+        <th style="width:14%;">Badge</th>
+        <th>How Wall-E Handles It</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Video Files</strong><br/><code>.mp4</code>, <code>.mov</code>, <code>.m4v</code></td>
+        <td><span class="tag tag-blue">VIDEO</span></td>
+        <td>Hardware-accelerated gapless looping via <code>AVQueuePlayer</code> + <code>AVPlayerLooper</code> with <code>.resizeAspectFill</code>. Thumbnail generated automatically.</td>
+      </tr>
+      <tr>
+        <td><strong>WebM Videos</strong><br/><code>.webm</code></td>
+        <td><span class="tag tag-purple">WEB</span></td>
+        <td>Automatically wrapped in a lightweight HTML5 player so VP9/WebM loops work natively with mute, volume, speed, and pause.</td>
+      </tr>
+      <tr>
+        <td><strong>Web / Three.js Folders</strong><br/><code>index.html</code> + assets</td>
+        <td><span class="tag tag-purple">WEB</span></td>
+        <td>Served through <code>wallpaper://local/</code> with proper ES module &amp; WebGL MIME types and zero CORS errors. Supports <code>project.json</code> if present.</td>
+      </tr>
+      <tr>
+        <td><strong>Workshop Scene Folders</strong><br/><code>project.json</code> + <code>scene.pkg</code></td>
+        <td><span class="tag tag-green">SCENE</span></td>
+        <td>Unpacks <code>PKGV</code> archive, decodes <code>.tex</code> textures (LZ4/RGBA/DXT/PNG/JPG), parses <code>.mdl</code> puppet animations, and runs in Wall-E's WebGL2 Scene Player with live <code>project.json</code> controls and audio.</td>
+      </tr>
+      <tr>
+        <td><strong>Batch Workshop Folder</strong><br/>e.g. <code>431960/</code></td>
+        <td><span class="tag tag-green">BATCH</span></td>
+        <td>Drop an entire Steam Workshop <code>431960</code> root folder at once — Wall-E automatically discovers and imports every valid wallpaper subfolder inside it.</td>
+      </tr>
+      <tr>
+        <td><strong>Windows Executables</strong><br/><code>type: "application"</code></td>
+        <td><span class="tag tag-amber">N/A</span></td>
+        <td>Windows <code>.exe</code> wallpapers cannot run natively on macOS; Wall-E displays a clear notification and skips them safely.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top:14px;">
+    <div class="callout-title">Tip: Live Configuring Wallpaper Engine Scenes</div>
+    <p style="margin-bottom:0;">
+      Wallpapers containing <code>project.json</code> (including the built-in <strong>Cosmic Nebula</strong> and Steam Workshop scenes) show a slider icon badge. Open <strong>Configure</strong> to adjust sliders (e.g., <em>spaceman float speed</em>, <em>drift speed</em>), toggle particle effects (e.g., <em>fireflies</em>, <em>blue particles</em>), or change RGB colors—updates apply instantaneously without reloading, and conditional properties show/hide automatically based on <code>condition</code> rules.
+    </p>
+  </div>
+
+  <h3>Supported <code>project.json</code> Property Types</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%;">JSON Type</th>
+        <th style="width:26%;">macOS Native Control</th>
+        <th>Live Behavior in Wall-E</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>slider</code></td>
+        <td>macOS Slider + Numeric Readout</td>
+        <td>Respects <code>min</code>, <code>max</code>, <code>step</code>, <code>precision</code>, and <code>fraction</code>; streams float/int values live.</td>
+      </tr>
+      <tr>
+        <td><code>bool</code></td>
+        <td>macOS Toggle Switch</td>
+        <td>Enables/disables layers, particle emitters, or scene effects in real time.</td>
+      </tr>
+      <tr>
+        <td><code>color</code></td>
+        <td>Native ColorPicker (RGB)</td>
+        <td>Converts automatically between SwiftUI <code>Color</code> and Wallpaper Engine's normalized <code>"r g b"</code> string.</td>
+      </tr>
+      <tr>
+        <td><code>combo</code></td>
+        <td>Native Menu Dropdown</td>
+        <td>Populates choices from <code>options[]</code> and evaluates dependent <code>condition</code> expressions immediately.</td>
+      </tr>
+      <tr>
+        <td><code>textinput</code> / <code>file</code></td>
+        <td>Text Field / Asset File Picker</td>
+        <td>Updates custom labels or copies chosen media into the scene's local <code>wallpaper://local/</code> folder.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== PAGE 3: SYSTEM ARCHITECTURE ==================== -->
+  <div class="page-break"></div>
+
+  <h2><span class="num">4</span> System Architecture &amp; Technical Design</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 760 275" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+        </marker>
+      </defs>
+
+      <!-- UI Layer -->
+      <rect x="16" y="16" width="210" height="58" rx="9" fill="#172038" stroke="#38bdf8" stroke-width="1.3"/>
+      <text x="121" y="39" fill="#e0f2fe" font-size="11.5" font-weight="700" text-anchor="middle" font-family="-apple-system,sans-serif">WallEApp (SwiftUI)</text>
+      <text x="121" y="57" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="-apple-system,sans-serif">MenuBarExtra · Glass LibraryView</text>
+
+      <!-- Engine Core -->
+      <rect x="275" y="16" width="220" height="58" rx="9" fill="#1b183d" stroke="#8b5cf6" stroke-width="1.5"/>
+      <text x="385" y="39" fill="#ede9fe" font-size="11.5" font-weight="700" text-anchor="middle" font-family="-apple-system,sans-serif">WallpaperEngine (@MainActor)</text>
+      <text x="385" y="57" fill="#a5b4fc" font-size="9" text-anchor="middle" font-family="-apple-system,sans-serif">Multi-Display Sessions · State Coordinator</text>
+
+      <!-- Storage & Unpacker -->
+      <rect x="542" y="16" width="202" height="58" rx="9" fill="#142929" stroke="#10b981" stroke-width="1.3"/>
+      <text x="643" y="39" fill="#d1fae5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="-apple-system,sans-serif">LibraryStore &amp; Unpackers</text>
+      <text x="643" y="57" fill="#6ee7b7" font-size="9" text-anchor="middle" font-family="-apple-system,sans-serif">project.json · PKG/TEX · MDLA Puppets</text>
+
+      <!-- Monitors row -->
+      <rect x="16" y="114" width="210" height="52" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.1"/>
+      <text x="121" y="135" fill="#f1f5f9" font-size="10.5" font-weight="700" text-anchor="middle" font-family="-apple-system,sans-serif">MouseTracker (60fps)</text>
+      <text x="121" y="152" fill="#94a3b8" font-size="8.6" text-anchor="middle" font-family="-apple-system,sans-serif">Global NSEvent · Per-Display Flip</text>
+
+      <rect x="275" y="114" width="220" height="52" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.1"/>
+      <text x="385" y="135" fill="#f1f5f9" font-size="10.5" font-weight="700" text-anchor="middle" font-family="-apple-system,sans-serif">SmartPauseMonitor</text>
+      <text x="385" y="152" fill="#94a3b8" font-size="8.6" text-anchor="middle" font-family="-apple-system,sans-serif">&ge;95% Occlusion · Low Power · Sleep/Lock</text>
+
+      <rect x="542" y="114" width="202" height="52" rx="9" fill="#131c31" stroke="#475569" stroke-width="1.1"/>
+      <text x="643" y="135" fill="#f1f5f9" font-size="10.5" font-weight="700" text-anchor="middle" font-family="-apple-system,sans-serif">DesktopBackdropSync</text>
+      <text x="643" y="152" fill="#94a3b8" font-size="8.6" text-anchor="middle" font-family="-apple-system,sans-serif">Syncs macOS Menu Bar &amp; Dock Tint</text>
+
+      <!-- Desktop Windows & Renderers -->
+      <rect x="16" y="204" width="352" height="56" rx="9" fill="#102138" stroke="#3b82f6" stroke-width="1.3"/>
+      <text x="192" y="226" fill="#dbeafe" font-size="10.8" font-weight="700" text-anchor="middle" font-family="-apple-system,sans-serif">WallpaperWindow [Display 1..N] + VideoRendererView</text>
+      <text x="192" y="244" fill="#93c5fd" font-size="8.7" text-anchor="middle" font-family="-apple-system,sans-serif">kCGDesktopWindowLevel · AVQueuePlayer + AVPlayerLooper (.resizeAspectFill)</text>
+
+      <rect x="392" y="204" width="352" height="56" rx="9" fill="#23163b" stroke="#a855f7" stroke-width="1.3"/>
+      <text x="568" y="226" fill="#f3e8ff" font-size="10.8" font-weight="700" text-anchor="middle" font-family="-apple-system,sans-serif">WebRendererView + WallpaperSchemeHandler</text>
+      <text x="568" y="244" fill="#d8b4fe" font-size="8.7" text-anchor="middle" font-family="-apple-system,sans-serif">wallpaper://local/ · Bridge JS · Three.js &amp; WebGL2 Scene Player</text>
+
+      <!-- Connectors -->
+      <line x1="226" y1="45" x2="273" y2="45" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <line x1="495" y1="45" x2="540" y2="45" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <line x1="121" y1="114" x2="320" y2="75" stroke="#64748b" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="385" y1="114" x2="385" y2="76" stroke="#64748b" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="445" y1="74" x2="620" y2="112" stroke="#64748b" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="340" y1="74" x2="210" y2="202" stroke="#64748b" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="430" y1="74" x2="545" y2="202" stroke="#64748b" stroke-width="1.2" marker-end="url(#arrow)"/>
+    </svg>
+  </div>
+
+  <h3>Core Engine Subsystems</h3>
+  <ul>
+    <li><strong>Desktop Window Layer (<code>WallpaperWindow.swift</code>):</strong> Borderless, click-through <code>NSWindow</code> pinned to <code>CGWindowLevelForKey(.desktopWindow)</code> with <code>[.canJoinAllSpaces, .stationary, .ignoresCycle]</code>, <code>ignoresMouseEvents = true</code>, and <code>hasShadow = false</code>. One window is maintained per <code>NSScreen</code>, dynamically resizing, creating, or tearing down on <code>NSApplication.didChangeScreenParametersNotification</code>.</li>
+    <li><strong>macOS Menu Bar Tint Sync (<code>DesktopBackdropSync.swift</code>):</strong> Because macOS's translucent menu bar samples its backdrop tint from the underlying system desktop picture, Wall-E updates each screen's static picture via <code>NSWorkspace.shared.setDesktopImageURL(...)</code> whenever you switch wallpapers, ensuring the menu bar, Dock, and widgets always match.</li>
+    <li><strong>Custom Scheme Handler (<code>WallpaperSchemeHandler.swift</code>):</strong> Serves local web scenes over <code>wallpaper://local/</code> with strict path-traversal protection, <code>Access-Control-Allow-Origin: *</code>, full MIME mappings (<code>html</code>, <code>js</code>, <code>mjs</code>, <code>css</code>, <code>json</code>, <code>wasm</code>, <code>glb</code>, <code>gltf</code>, <code>glsl</code>, <code>png</code>, <code>jpg</code>, <code>webp</code>, <code>mp4</code>, <code>webm</code>), and HTTP <code>206 Partial Content</code> byte-range streaming for embedded media.</li>
+    <li><strong>60fps Per-Display Mouse Tracking (<code>MouseTracker.swift</code>):</strong> Global &amp; local <code>NSEvent</code> monitors throttled to <code>1/60s</code> identify the exact display under the pointer, flip macOS bottom-left screen coordinates to DOM top-left <code>(x, y)</code> and WebGL NDC <code>(nx, ny &isin; [-1, 1])</code>, and forward events only to that display's active web renderer.</li>
+    <li><strong>Smart Pause &amp; Battery Protection (<code>SmartPauseMonitor.swift</code>):</strong> Runs a 1-second timer querying <code>CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements])</code> and calculates exact horizontal sweep-line rectangle union coverage per display (detecting both maximized windows and split-screen tiled apps covering &ge;95%). Also observes <code>ProcessInfo.isLowPowerModeEnabled</code>, <code>NSWorkspace.screensDidSleepNotification</code>, and <code>com.apple.screenIsLocked</code>.</li>
+    <li><strong>Wallpaper Engine Unpacker &amp; Scene Player (<code>ScenePKGExtractor.swift</code> &amp; <code>ScenePlayerHTML.swift</code>):</strong> Pure-Swift <code>PKGV</code> reader, raw LZ4 block decompressor, <code>TEXV/TEXI/TEXB</code> decoder (RGBA8888, RG88, R8, DXT1/3/5, raw PNG/JPEG), and <code>MDLS/MDLA</code> puppet bone keyframe parser powering a WebGL2 multi-layer compositor with masked shader effects (water waves/ripples, foliage shake, spin, pulse/shine, godrays, CRT, film grain), particle emitters, and ambient audio.</li>
+  </ul>
+
+  <!-- ==================== PAGE 4: DEVELOPER & CUSTOM SCENES ==================== -->
+  <div class="page-break"></div>
+
+  <h2><span class="num">5</span> Creating Custom Interactive Web / Three.js Wallpapers</h2>
+
+  <p>
+    Wall-E injects a lightweight bridge script at <code>.atDocumentStart</code> into every web scene so standard Three.js / Canvas projects and Wallpaper Engine web scenes work out of the box.
+  </p>
+
+  <h3>Injected JavaScript Bridge API</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:36%;">Global / Event</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>window.wallpaperCursor</code></td>
+        <td>Live object <code>{ x, y, nx, ny }</code> updated at up to 60fps for the display showing the scene.</td>
+      </tr>
+      <tr>
+        <td><code>wallpaper:cursor</code> event</td>
+        <td><code>CustomEvent</code> on <code>window</code> with <code>event.detail = { x, y, nx, ny }</code>. Standard <code>mousemove</code> and <code>pointermove</code> events are also dispatched automatically.</td>
+      </tr>
+      <tr>
+        <td><code>window.__setWallpaperPaused(bool)</code><br/><code>wallpaper:pause</code> event</td>
+        <td>Called when manually paused or Smart Paused. Scenes should call <code>cancelAnimationFrame</code> when <code>true</code> so GPU usage drops to 0%.</td>
+      </tr>
+      <tr>
+        <td><code>window.wallpaperPropertyListener</code></td>
+        <td>Standard Wallpaper Engine callback object: <code>applyUserProperties(props)</code>, <code>applyGeneralProperties(props)</code>, and <code>setPaused(bool)</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Minimal Interactive Scene Template</h3>
+  <pre><code>&lt;script type="module"&gt;
+  let paused = false, rafId = null, cursor = { nx: 0, ny: 0 }, speed = 1.0;
+
+  // 1. React to 60fps desktop cursor
+  window.addEventListener('wallpaper:cursor', (e) =&gt; { cursor = e.detail; });
+
+  // 2. React to Wall-E Smart Pause (save battery by stopping RAF!)
+  function setPaused(p) {
+    paused = Boolean(p);
+    if (paused &amp;&amp; rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    else if (!paused &amp;&amp; !rafId) { rafId = requestAnimationFrame(loop); }
+  }
+  window.addEventListener('wallpaper:pause', (e) =&gt; setPaused(e.detail.paused));
+
+  // 3. Optional Wallpaper Engine project.json live configuration
+  window.wallpaperPropertyListener = {
+    applyUserProperties(props) {
+      if (props.speed) speed = Number(props.speed.value);
+    },
+    setPaused
+  };
+
+  function loop(t) {
+    rafId = null;
+    if (paused) return;
+    // Render Three.js / WebGL frame using powerPreference: 'low-power' &amp; dpr &lt;= 2
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+&lt;/script&gt;</code></pre>
+
+  <h2><span class="num">6</span> Building from Source &amp; Project Layout</h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Quick Local Rebuild &amp; Launch</div>
+      <pre style="margin:5px 0 0;"><code>chmod +x build.sh
+./build.sh</code></pre>
+      <p style="margin-top:5px;">Compiles release binary, bundles <code>Wall-E.app</code>, ad-hoc signs, restarts running instance.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Build Universal DMG Installer</div>
+      <pre style="margin:5px 0 0;"><code>chmod +x package-dmg.sh
+./package-dmg.sh</code></pre>
+      <p style="margin-top:5px;">Builds <code>arm64</code> + <code>x86_64</code> fat binary with <code>lipo</code>, signs <code>Wall-E.app</code>, outputs <code>Wall-E-1.0.0.dmg</code>.</p>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:42%;">Path</th>
+        <th>Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>Package.swift</code>, <code>Info.plist</code>, <code>Resources/AppIcon.icns</code></td>
+        <td>SwiftPM manifest (macOS 14+), bundle metadata, and 1024px macOS squircle icon.</td>
+      </tr>
+      <tr>
+        <td><code>Sources/WallE/WallEApp.swift</code></td>
+        <td><code>@main</code> entry point, <code>MenuBarExtra</code>, <code>Window("Wall-E Library")</code>, and lifecycle delegate.</td>
+      </tr>
+      <tr>
+        <td><code>Sources/WallE/Engine/*</code></td>
+        <td><code>WallpaperEngine</code>, <code>WallpaperWindow</code>, <code>VideoRendererView</code>, <code>WebRendererView</code>, <code>WallpaperSchemeHandler</code>, <code>MouseTracker</code>, <code>SmartPauseMonitor</code>, <code>DesktopBackdropSync</code>.</td>
+      </tr>
+      <tr>
+        <td><code>Sources/WallE/Storage/*</code></td>
+        <td><code>LibraryStore</code>, <code>ProjectJSONParser</code>, <code>ScenePKGExtractor</code>, <code>ScenePlayerHTML</code>.</td>
+      </tr>
+      <tr>
+        <td><code>Sources/WallE/UI/*</code></td>
+        <td><code>LibraryView</code>, <code>WallpaperCardView</code>, <code>WallpaperConfigInspectorView</code>, <code>GlassComponents</code>.</td>
+      </tr>
+      <tr>
+        <td><code>DefaultScene/</code></td>
+        <td>Bundled interactive Three.js <em>Cosmic Nebula</em> scene + configurable <code>project.json</code>.</td>
+      </tr>
+      <tr>
+        <td><code>~/Library/Application Support/Wall-E/</code></td>
+        <td>User data directory storing <code>Wallpapers/</code>, <code>Thumbnails/</code>, and <code>DesktopSync/</code>. Settings stored in <code>UserDefaults</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">7</span> Troubleshooting &amp; FAQ</h2>
+  <ul>
+    <li><strong>Menu bar icon hidden on notched MacBooks:</strong> If many menu bar apps are open, macOS hides overflow icons behind the notch. Simply open <code>Wall-E.app</code> from Applications or Spotlight to summon the Library window directly.</li>
+    <li><strong>No sound on video or rain scenes:</strong> Wall-E defaults to <strong>Muted</strong> so desktop audio never surprises you. Toggle <strong>Mute Audio</strong> in the menu bar or drag the volume slider in the floating glass dock to unmute.</li>
+    <li><strong>Wallpaper stops animating when a full-screen window is open:</strong> This is <strong>Smart Pause</strong> saving your GPU and battery when &ge;95% of a monitor is covered. You can toggle Smart Pause anytime from the menu bar or sidebar.</li>
+    <li><strong>Moving Wall-E to a new Mac:</strong> Share <code>Wall-E-1.0.0.dmg</code>. If Gatekeeper blocks first launch on the destination Mac, run <code>xattr -cr /Applications/Wall-E.app</code> in Terminal and open Wall-E normally.</li>
+  </ul>
+
+  <div class="footer-note">
+    <span>Wall-E v1.0.0 — Native macOS Live Wallpaper Engine</span>
+    <span>Universal Binary (Apple Silicon &amp; Intel) · macOS 14+</span>
+  </div>
+</body>
+</html>
