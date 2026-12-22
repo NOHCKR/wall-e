@@ -81,6 +81,7 @@ final class WallpaperEngine: ObservableObject {
         configureMouseTracking()
         configureSmartPauseMonitor()
         generateMissingVideoThumbnails()
+        syncStorageFolder()
     }
 
     func shutdown() {
@@ -371,6 +372,68 @@ final class WallpaperEngine: ObservableObject {
         settings.isSmartPauseEnabled.toggle()
         store.saveSettings(settings)
         updateAllPauseStates()
+    }
+
+    func setSortOrder(_ order: LibrarySortOrder) {
+        settings.sortOrder = order
+        store.saveSettings(settings)
+    }
+
+    // MARK: - Storage Folder Management
+
+    func openStorageFolder() {
+        NSWorkspace.shared.activateFileViewerSelecting([store.wallpapersDirectory])
+        NSWorkspace.shared.open(store.wallpapersDirectory)
+    }
+
+    func revealInFinder(_ item: WallpaperItem) {
+        guard let url = store.resolveContentURL(for: item) else {
+            openStorageFolder()
+            return
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
+
+    func syncStorageFolder() {
+        isImporting = true
+        importStatusText = "Syncing storage folder…"
+
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            await Task.yield()
+
+            let (updated, newlyDiscovered) = self.store.syncWithStorageFolder(existing: self.wallpapers)
+            self.wallpapers = updated
+            self.store.saveWallpapers(self.wallpapers)
+
+            // Re-validate active wallpaper references in case the user deleted an active one in Finder
+            let validIDs = Set(self.wallpapers.map(\.id))
+            var settingsChanged = false
+            if let g = self.settings.globalWallpaperID, !validIDs.contains(g) {
+                self.settings.globalWallpaperID = WallpaperItem.bundledDefaultID
+                settingsChanged = true
+            }
+            for (dID, wID) in self.settings.perDisplayWallpaperIDs where !validIDs.contains(wID) {
+                self.settings.perDisplayWallpaperIDs.removeValue(forKey: dID)
+                settingsChanged = true
+            }
+            if settingsChanged {
+                self.store.saveSettings(self.settings)
+                self.applyWallpapersToAllDisplays(forceReload: false)
+            }
+
+            self.isImporting = false
+            self.importStatusText = nil
+
+            for item in newlyDiscovered where item.type == .video && self.store.resolveThumbnailURL(for: item) == nil {
+                Task { [weak self] in
+                    guard let self else { return }
+                    if let thumb = await self.store.generateVideoThumbnail(for: item) {
+                        self.updateThumbnailPath(thumb, for: item.id)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Mouse Tracking & Smart Pause Integration

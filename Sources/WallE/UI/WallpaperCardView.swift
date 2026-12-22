@@ -10,6 +10,7 @@ struct WallpaperCardView: View {
     let onSelect: () -> Void
     let onConfigure: () -> Void
     let onAssignAll: () -> Void
+    let onRevealInFinder: () -> Void
     let onDelete: () -> Void
 
     @State private var isHovered = false
@@ -157,6 +158,7 @@ struct WallpaperCardView: View {
             if item.hasConfigurableProperties {
                 Button("Configure Properties…", action: onConfigure)
             }
+            Button("Reveal in Finder", action: onRevealInFinder)
             if !item.isBundled {
                 Divider()
                 Button("Remove from Library", role: .destructive, action: onDelete)

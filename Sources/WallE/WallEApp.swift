@@ -99,6 +99,15 @@ struct WallEApp: App {
         }
         .keyboardShortcut("l", modifiers: [.command])
 
+        Button("Open Storage Folder…") {
+            engine.openStorageFolder()
+        }
+        .keyboardShortcut("o", modifiers: [.command])
+
+        Button("Sync Storage Folder") {
+            engine.syncStorageFolder()
+        }
+
         Button("Reload Scene") {
             engine.reloadAllScenes()
         }

@@ -18,7 +18,7 @@ struct LibraryView: View {
     ]
 
     private var filteredWallpapers: [WallpaperItem] {
-        engine.wallpapers.filter { item in
+        let filtered = engine.wallpapers.filter { item in
             let matchesFilter: Bool
             switch selectedFilter {
             case .all: matchesFilter = true
@@ -31,6 +31,41 @@ struct LibraryView: View {
                 || item.name.localizedCaseInsensitiveContains(searchText)
 
             return matchesFilter && matchesSearch
+        }
+
+        switch engine.settings.sortOrder {
+        case .dateAddedDesc:
+            return filtered.sorted { lhs, rhs in
+                if lhs.isBundled != rhs.isBundled { return !lhs.isBundled }
+                if lhs.dateAdded != rhs.dateAdded { return lhs.dateAdded > rhs.dateAdded }
+                return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
+        case .dateAddedAsc:
+            return filtered.sorted { lhs, rhs in
+                if lhs.dateAdded != rhs.dateAdded { return lhs.dateAdded < rhs.dateAdded }
+                return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
+        case .nameAsc:
+            return filtered.sorted {
+                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+            }
+        case .nameDesc:
+            return filtered.sorted {
+                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedDescending
+            }
+        case .type:
+            let rank: (WallpaperType) -> Int = { t in
+                switch t {
+                case .scene: return 0
+                case .video: return 1
+                case .web: return 2
+                }
+            }
+            return filtered.sorted { lhs, rhs in
+                let r1 = rank(lhs.type), r2 = rank(rhs.type)
+                if r1 != r2 { return r1 < r2 }
+                return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
         }
     }
 
@@ -236,6 +271,37 @@ struct LibraryView: View {
             }
             .padding(.horizontal, 14)
 
+            // Storage Folder Actions
+            HStack(spacing: 6) {
+                Button(action: engine.openStorageFolder) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "folder")
+                            .font(.system(size: 11.5, weight: .medium))
+                        Text("Storage Folder")
+                            .font(.system(size: 12, weight: .medium))
+                    }
+                    .foregroundStyle(.white.opacity(0.86))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 7.5)
+                    .background(Color.white.opacity(0.075), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .overlay(GlassHairlineBorder(cornerRadius: 9))
+                }
+                .buttonStyle(.plain)
+                .help("Open ~/Library/Application Support/Wall-E/Wallpapers/ in Finder")
+
+                Button(action: engine.syncStorageFolder) {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.84))
+                        .frame(width: 32, height: 30)
+                        .background(Color.white.opacity(0.075), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .overlay(GlassHairlineBorder(cornerRadius: 9))
+                }
+                .buttonStyle(.plain)
+                .help("Rescan Storage Folder for newly added or removed files")
+            }
+            .padding(.horizontal, 14)
+
             // Minimalist Glass Import Button
             Button(action: presentImportPanel) {
                 HStack(spacing: 7) {
@@ -395,6 +461,37 @@ struct LibraryView: View {
             .background(Color.white.opacity(0.065), in: Capsule())
             .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.75))
 
+            // Sort Menu Pill
+            Menu {
+                ForEach(LibrarySortOrder.allCases) { order in
+                    Button {
+                        engine.setSortOrder(order)
+                    } label: {
+                        HStack {
+                            Text(order.rawValue)
+                            if engine.settings.sortOrder == order {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .font(.system(size: 10.5, weight: .semibold))
+                    Text(engine.settings.sortOrder.rawValue)
+                        .font(.system(size: 11.5, weight: .medium))
+                }
+                .foregroundStyle(.white.opacity(0.86))
+                .padding(.horizontal, 11)
+                .padding(.vertical, 7)
+                .background(Color.white.opacity(0.075), in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.75))
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help("Sort Wallpapers")
+
             // Configure Inspector Toggle Pill
             Button {
                 withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
@@ -508,6 +605,9 @@ struct LibraryView: View {
                                 selectedDisplayTarget = nil
                                 inspectedWallpaperID = item.id
                                 engine.assignWallpaper(item, toDisplay: nil)
+                            },
+                            onRevealInFinder: {
+                                engine.revealInFinder(item)
                             },
                             onDelete: {
                                 if inspectedWallpaperID == item.id {

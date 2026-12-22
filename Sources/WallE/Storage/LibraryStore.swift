@@ -212,7 +212,15 @@ final class LibraryStore {
         }
 
         let id = UUID()
-        let folderName = id.uuidString
+        let baseLabel: String
+        if isDir.boolValue {
+            let effective = resolveNestedProjectRoot(in: sourceURL) ?? sourceURL
+            let parsedTitle = ProjectJSONParser.parse(in: effective)?.title
+            baseLabel = parsedTitle ?? effective.lastPathComponent
+        } else {
+            baseLabel = sourceURL.deletingPathExtension().lastPathComponent
+        }
+        let folderName = uniqueReadableFolderName(for: baseLabel)
         let destinationDir = wallpapersDirectory.appendingPathComponent(folderName, isDirectory: true)
 
         if isDir.boolValue {
@@ -483,6 +491,194 @@ final class LibraryStore {
         } catch {
             return nil
         }
+    }
+
+    /// Scans `~/Library/Application Support/Wall-E/Wallpapers/` so wallpapers manually pasted,
+    /// moved, or deleted in Finder stay in sync with the in-app Library automatically.
+    func syncWithStorageFolder(existing: [WallpaperItem]) -> (updated: [WallpaperItem], newlyDiscovered: [WallpaperItem]) {
+        createDirectoriesIfNeeded()
+
+        // 1. Keep bundled item + existing items whose files still exist on disk
+        var kept: [WallpaperItem] = []
+        var trackedFolderNames = Set<String>()
+
+        for item in existing {
+            if item.isBundled {
+                kept.append(item)
+                continue
+            }
+            if let url = resolveContentURL(for: item), fileManager.fileExists(atPath: url.path) {
+                kept.append(item)
+                trackedFolderNames.insert(item.relativePath)
+            }
+        }
+
+        // 2. Discover any untracked files or folders the user dropped straight into Wallpapers/
+        var newlyDiscovered: [WallpaperItem] = []
+        guard let entries = try? fileManager.contentsOfDirectory(
+            at: wallpapersDirectory,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            return (kept, newlyDiscovered)
+        }
+
+        for entryURL in entries.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            let name = entryURL.lastPathComponent
+            if trackedFolderNames.contains(name) { continue }
+
+            var isDir: ObjCBool = false
+            guard fileManager.fileExists(atPath: entryURL.path, isDirectory: &isDir) else { continue }
+
+            if isDir.boolValue {
+                // If user pasted a Workshop root folder (e.g. `431960`) directly into Wallpapers/,
+                // expand and import its child folders cleanly and remove the temporary wrapper.
+                let hasDirectProject = fileManager.fileExists(atPath: entryURL.appendingPathComponent("project.json").path)
+                let expanded = expandImportCandidates(from: [entryURL])
+                if !hasDirectProject && expanded.count >= 1 && expanded.first != entryURL {
+                    for subURL in expanded {
+                        if let imported = try? importWallpaper(from: subURL) {
+                            kept.append(imported)
+                            newlyDiscovered.append(imported)
+                            trackedFolderNames.insert(imported.relativePath)
+                        }
+                    }
+                    try? fileManager.removeItem(at: entryURL)
+                    continue
+                }
+
+                // Register folder already residing inside Wallpapers/ in place (no duplicate copy!)
+                if let registered = try? registerExistingFolderInPlace(at: entryURL) {
+                    kept.append(registered)
+                    newlyDiscovered.append(registered)
+                    trackedFolderNames.insert(registered.relativePath)
+                }
+            } else {
+                // Loose file dropped directly into Wallpapers/ (e.g. .mp4, .mov, .webm, .html)
+                // -> import into its own clean folder and remove the loose duplicate at root.
+                if let imported = try? importWallpaper(from: entryURL) {
+                    kept.append(imported)
+                    newlyDiscovered.append(imported)
+                    trackedFolderNames.insert(imported.relativePath)
+                    try? fileManager.removeItem(at: entryURL)
+                }
+            }
+        }
+
+        return (kept, newlyDiscovered)
+    }
+
+    private func registerExistingFolderInPlace(at folderURL: URL) throws -> WallpaperItem {
+        let folderName = folderURL.lastPathComponent
+        let id = UUID()
+        let project = ProjectJSONParser.parse(in: folderURL)
+        let thumbRel = extractPreviewThumbnail(in: folderURL, preferredFile: project?.preview, id: id)
+
+        if let project {
+            let displayName = project.title ?? folderName
+            if project.rawType == "application" {
+                throw ImportError.unsupportedWallpaperEngineType(title: displayName, rawType: project.rawType)
+            }
+            if project.rawType == "scene" || project.rawType == "preset" {
+                if fileManager.fileExists(atPath: folderURL.appendingPathComponent(ScenePKGExtractor.playerFilename).path) {
+                    ScenePKGExtractor.refreshScenePlayerIfNeeded(in: folderURL)
+                    return WallpaperItem(
+                        id: id,
+                        name: displayName,
+                        type: .scene,
+                        relativePath: folderName,
+                        entryFile: ScenePKGExtractor.playerFilename,
+                        thumbnailRelativePath: thumbRel,
+                        isBundled: false,
+                        dateAdded: Date(),
+                        projectDescription: project.description,
+                        properties: project.properties,
+                        userPropertyValues: [:]
+                    )
+                } else if let pkgURL = findPKGFile(in: folderURL) {
+                    let extracted = try ScenePKGExtractor.extractAndPrepare(pkgURL: pkgURL, into: folderURL)
+                    return WallpaperItem(
+                        id: id,
+                        name: displayName,
+                        type: .scene,
+                        relativePath: folderName,
+                        entryFile: extracted.entryHTMLFilename,
+                        thumbnailRelativePath: thumbRel,
+                        isBundled: false,
+                        dateAdded: Date(),
+                        projectDescription: project.description,
+                        properties: project.properties,
+                        userPropertyValues: [:]
+                    )
+                }
+            }
+            if project.rawType == "video", let videoFile = project.file ?? findVideoEntryFile(in: folderURL) {
+                let ext = URL(fileURLWithPath: videoFile).pathExtension.lowercased()
+                if ext == "webm" {
+                    try writeWebMPlayerHTML(in: folderURL, videoRelativePath: videoFile)
+                    return WallpaperItem(
+                        id: id, name: displayName, type: .web, relativePath: folderName,
+                        entryFile: Self.webmWrapperFilename, thumbnailRelativePath: thumbRel,
+                        isBundled: false, dateAdded: Date(),
+                        projectDescription: project.description, properties: project.properties
+                    )
+                }
+                return WallpaperItem(
+                    id: id, name: displayName, type: .video, relativePath: folderName,
+                    entryFile: videoFile, thumbnailRelativePath: thumbRel,
+                    isBundled: false, dateAdded: Date(),
+                    projectDescription: project.description, properties: project.properties
+                )
+            }
+            if let entry = project.file ?? findHTMLEntryFile(in: folderURL) {
+                return WallpaperItem(
+                    id: id, name: displayName, type: .web, relativePath: folderName,
+                    entryFile: entry, thumbnailRelativePath: thumbRel,
+                    isBundled: false, dateAdded: Date(),
+                    projectDescription: project.description, properties: project.properties
+                )
+            }
+        }
+
+        if let html = findHTMLEntryFile(in: folderURL) {
+            return WallpaperItem(
+                id: id, name: folderName, type: .web, relativePath: folderName,
+                entryFile: html, thumbnailRelativePath: thumbRel,
+                isBundled: false, dateAdded: Date()
+            )
+        }
+        if let video = findVideoEntryFile(in: folderURL) {
+            let ext = URL(fileURLWithPath: video).pathExtension.lowercased()
+            if ext == "webm" {
+                try writeWebMPlayerHTML(in: folderURL, videoRelativePath: video)
+                return WallpaperItem(
+                    id: id, name: folderName, type: .web, relativePath: folderName,
+                    entryFile: Self.webmWrapperFilename, thumbnailRelativePath: thumbRel,
+                    isBundled: false, dateAdded: Date()
+                )
+            }
+            return WallpaperItem(
+                id: id, name: folderName, type: .video, relativePath: folderName,
+                entryFile: video, thumbnailRelativePath: thumbRel,
+                isBundled: false, dateAdded: Date()
+            )
+        }
+        throw ImportError.missingEntryFile(folderName)
+    }
+
+    private func uniqueReadableFolderName(for rawTitle: String) -> String {
+        let cleaned = rawTitle
+            .replacingOccurrences(of: "[/:\\\\*?\"<>|]", with: "-", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let base = cleaned.isEmpty ? "Wallpaper" : String(cleaned.prefix(64))
+
+        var candidate = base
+        var counter = 2
+        while fileManager.fileExists(atPath: wallpapersDirectory.appendingPathComponent(candidate).path) {
+            candidate = "\(base) (\(counter))"
+            counter += 1
+        }
+        return candidate
     }
 
     func deleteFiles(for item: WallpaperItem) {

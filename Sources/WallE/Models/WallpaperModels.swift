@@ -278,6 +278,16 @@ struct DisplayInfo: Identifiable, Hashable {
     }
 }
 
+enum LibrarySortOrder: String, Codable, CaseIterable, Identifiable {
+    case dateAddedDesc = "Newest First"
+    case dateAddedAsc = "Oldest First"
+    case nameAsc = "Name (A–Z)"
+    case nameDesc = "Name (Z–A)"
+    case type = "Type"
+
+    var id: String { rawValue }
+}
+
 struct AppSettings: Codable, Equatable {
     var globalWallpaperID: UUID?
     /// Maps DisplayInfo.id -> WallpaperItem.id for per-display overrides
@@ -288,6 +298,7 @@ struct AppSettings: Codable, Equatable {
     var isMouseTrackingEnabled: Bool
     var isSmartPauseEnabled: Bool
     var isManuallyPaused: Bool
+    var sortOrder: LibrarySortOrder
 
     static var `default`: AppSettings {
         AppSettings(
@@ -298,8 +309,49 @@ struct AppSettings: Codable, Equatable {
             playbackRate: 1.0,
             isMouseTrackingEnabled: true,
             isSmartPauseEnabled: true,
-            isManuallyPaused: false
+            isManuallyPaused: false,
+            sortOrder: .dateAddedDesc
         )
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case globalWallpaperID, perDisplayWallpaperIDs, isMuted, volume, playbackRate
+        case isMouseTrackingEnabled, isSmartPauseEnabled, isManuallyPaused, sortOrder
+    }
+
+    init(
+        globalWallpaperID: UUID?,
+        perDisplayWallpaperIDs: [String: UUID],
+        isMuted: Bool,
+        volume: Double,
+        playbackRate: Double,
+        isMouseTrackingEnabled: Bool,
+        isSmartPauseEnabled: Bool,
+        isManuallyPaused: Bool,
+        sortOrder: LibrarySortOrder = .dateAddedDesc
+    ) {
+        self.globalWallpaperID = globalWallpaperID
+        self.perDisplayWallpaperIDs = perDisplayWallpaperIDs
+        self.isMuted = isMuted
+        self.volume = volume
+        self.playbackRate = playbackRate
+        self.isMouseTrackingEnabled = isMouseTrackingEnabled
+        self.isSmartPauseEnabled = isSmartPauseEnabled
+        self.isManuallyPaused = isManuallyPaused
+        self.sortOrder = sortOrder
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        globalWallpaperID = try c.decodeIfPresent(UUID.self, forKey: .globalWallpaperID)
+        perDisplayWallpaperIDs = try c.decodeIfPresent([String: UUID].self, forKey: .perDisplayWallpaperIDs) ?? [:]
+        isMuted = try c.decodeIfPresent(Bool.self, forKey: .isMuted) ?? true
+        volume = try c.decodeIfPresent(Double.self, forKey: .volume) ?? 0.7
+        playbackRate = try c.decodeIfPresent(Double.self, forKey: .playbackRate) ?? 1.0
+        isMouseTrackingEnabled = try c.decodeIfPresent(Bool.self, forKey: .isMouseTrackingEnabled) ?? true
+        isSmartPauseEnabled = try c.decodeIfPresent(Bool.self, forKey: .isSmartPauseEnabled) ?? true
+        isManuallyPaused = try c.decodeIfPresent(Bool.self, forKey: .isManuallyPaused) ?? false
+        sortOrder = try c.decodeIfPresent(LibrarySortOrder.self, forKey: .sortOrder) ?? .dateAddedDesc
     }
 }
 
