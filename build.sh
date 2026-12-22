@@ -31,6 +31,9 @@ cp "${SCRIPT_DIR}/Info.plist" "${CONTENTS_DIR}/Info.plist"
 if [[ -f "${SCRIPT_DIR}/Resources/AppIcon.icns" ]]; then
   cp "${SCRIPT_DIR}/Resources/AppIcon.icns" "${RESOURCES_DIR}/AppIcon.icns"
 fi
+if [[ -f "${SCRIPT_DIR}/Resources/logo.png" ]]; then
+  cp "${SCRIPT_DIR}/Resources/logo.png" "${RESOURCES_DIR}/logo.png"
+fi
 
 if [[ -d "${SCRIPT_DIR}/DefaultScene" ]]; then
   cp -R "${SCRIPT_DIR}/DefaultScene" "${RESOURCES_DIR}/DefaultScene"

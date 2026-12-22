@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Resources/logo.png" width="96" alt="Wall-E Logo" />
+</p>
+
 # Wall-E
 
 A native macOS live wallpaper engine built with **Swift** (`AppKit` + `SwiftUI` + `WebKit` + `AVFoundation`) and **Swift Package Manager** — no Xcode project required.

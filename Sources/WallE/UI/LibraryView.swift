@@ -130,15 +130,30 @@ struct LibraryView: View {
         VStack(alignment: .leading, spacing: 18) {
             // Brand header (clear of traffic lights)
             HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(Color.white.opacity(0.12))
-                        .frame(width: 30, height: 30)
-                        .overlay(GlassHairlineBorder(cornerRadius: 9, isEmphasized: true))
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
+                Group {
+                    if let logoURL = Bundle.main.url(forResource: "logo", withExtension: "png"),
+                       let logoImg = NSImage(contentsOf: logoURL) {
+                        Image(nsImage: logoImg)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    } else if let appIcon = NSApp.applicationIconImage {
+                        Image(nsImage: appIcon)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    } else {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .fill(Color.white.opacity(0.12))
+                            Image(systemName: "sparkles")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.white)
+                        }
+                    }
                 }
+                .frame(width: 32, height: 32)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(GlassHairlineBorder(cornerRadius: 8, isEmphasized: true))
+                .shadow(color: .black.opacity(0.35), radius: 5, y: 2)
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Wall-E")

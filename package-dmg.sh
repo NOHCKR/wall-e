@@ -38,6 +38,9 @@ cp "${SCRIPT_DIR}/Info.plist" "${APP_BUNDLE}/Contents/Info.plist"
 if [[ -f "${SCRIPT_DIR}/Resources/AppIcon.icns" ]]; then
   cp "${SCRIPT_DIR}/Resources/AppIcon.icns" "${APP_BUNDLE}/Contents/Resources/AppIcon.icns"
 fi
+if [[ -f "${SCRIPT_DIR}/Resources/logo.png" ]]; then
+  cp "${SCRIPT_DIR}/Resources/logo.png" "${APP_BUNDLE}/Contents/Resources/logo.png"
+fi
 
 if [[ -d "${SCRIPT_DIR}/DefaultScene" ]]; then
   cp -R "${SCRIPT_DIR}/DefaultScene" "${APP_BUNDLE}/Contents/Resources/DefaultScene"
