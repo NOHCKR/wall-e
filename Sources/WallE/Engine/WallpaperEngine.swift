@@ -143,6 +143,14 @@ final class WallpaperEngine: ObservableObject {
 
     // MARK: - Computed Status
 
+    var hasActiveVideoDisplay: Bool {
+        displays.contains { display in
+            guard let id = assignedWallpaperID(for: display.id),
+                  let item = wallpaper(for: id) else { return false }
+            return item.type == .video || item.entryFile == "_walle_webm_player.html"
+        }
+    }
+
     var activeWallpaperSummaryName: String {
         let activeIDs = Set(displays.compactMap { assignedWallpaperID(for: $0.id) })
         if activeIDs.count == 1, let onlyID = activeIDs.first, let item = wallpaper(for: onlyID) {
@@ -248,7 +256,8 @@ final class WallpaperEngine: ObservableObject {
                 muted: settings.isMuted,
                 volume: settings.volume,
                 playbackRate: settings.playbackRate,
-                paused: paused
+                paused: paused,
+                randomStart: settings.isVideoRandomStartEnabled
             )
 
         case .web, .scene:
@@ -273,6 +282,7 @@ final class WallpaperEngine: ObservableObject {
                 volume: settings.volume,
                 playbackRate: settings.playbackRate,
                 paused: paused,
+                randomVideoStart: settings.isVideoRandomStartEnabled,
                 userProperties: item.resolvedPropertiesPayload(),
                 onCaptureThumbnail: captureHandler
             )
@@ -394,19 +404,48 @@ final class WallpaperEngine: ObservableObject {
         setLaunchAtLogin(!isLaunchAtLoginEnabled)
     }
 
+    func toggleVideoRandomStart() {
+        settings.isVideoRandomStartEnabled.toggle()
+        store.saveSettings(settings)
+    }
+
+    func setVideoRandomStart(_ enabled: Bool) {
+        settings.isVideoRandomStartEnabled = enabled
+        store.saveSettings(settings)
+    }
+
+    /// Jumps active video wallpapers immediately to a random timestamp (5%–88% of duration).
+    func shuffleVideoTimestamp(forDisplay displayID: String? = nil) {
+        for (id, session) in sessions {
+            if let displayID, id != displayID { continue }
+            session.videoView?.seekToRandomTimestamp()
+            session.webView?.seekVideoToRandomTimestamp()
+        }
+    }
+
     // MARK: - Storage Folder Management
 
     func openStorageFolder() {
-        NSWorkspace.shared.activateFileViewerSelecting([store.wallpapersDirectory])
         NSWorkspace.shared.open(store.wallpapersDirectory)
     }
 
-    func revealInFinder(_ item: WallpaperItem) {
+    /// Opens the specific wallpaper's local directory in Finder (for folders, opens directly inside
+    /// so you can browse all local assets; for videos, opens its folder with the file selected).
+    func browseLocalFiles(for item: WallpaperItem) {
         guard let url = store.resolveContentURL(for: item) else {
             openStorageFolder()
             return
         }
-        NSWorkspace.shared.activateFileViewerSelecting([url])
+        var isDir: ObjCBool = false
+        if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue {
+            NSWorkspace.shared.open(url)
+        } else {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        }
+    }
+
+    func revealInFinder(_ item: WallpaperItem) {
+        browseLocalFiles(for: item)
     }
 
     func syncStorageFolder() {

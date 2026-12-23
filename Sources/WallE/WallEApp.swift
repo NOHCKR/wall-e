@@ -68,6 +68,21 @@ struct WallEApp: App {
         }
         .keyboardShortcut("p", modifiers: [.command])
 
+        if engine.hasActiveVideoDisplay {
+            Button("Jump Video to Random Timestamp") {
+                engine.shuffleVideoTimestamp()
+            }
+            .keyboardShortcut("s", modifiers: [.command, .shift])
+        }
+
+        Toggle(
+            "Random Video Start",
+            isOn: Binding(
+                get: { engine.settings.isVideoRandomStartEnabled },
+                set: { engine.setVideoRandomStart($0) }
+            )
+        )
+
         Toggle(
             "Mute Audio",
             isOn: Binding(

@@ -10,14 +10,18 @@ struct WallpaperCardView: View {
     let onSelect: () -> Void
     let onConfigure: () -> Void
     let onAssignAll: () -> Void
-    let onRevealInFinder: () -> Void
+    let onBrowseFiles: () -> Void
     let onDelete: () -> Void
 
     @State private var isHovered = false
 
+    private var isVideoLike: Bool {
+        item.type == .video || item.entryFile == "_walle_webm_player.html"
+    }
+
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            // Full-bleed 16:9 artwork
+            // Full-bleed artwork
             thumbnailSurface
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
@@ -26,8 +30,8 @@ struct WallpaperCardView: View {
             LinearGradient(
                 colors: [
                     .clear,
-                    .black.opacity(0.12),
-                    .black.opacity(0.76)
+                    .black.opacity(0.14),
+                    .black.opacity(0.80)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -47,7 +51,7 @@ struct WallpaperCardView: View {
                             .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.6))
                     }
 
-                    Spacer()
+                    Spacer(minLength: 4)
 
                     if isActive {
                         HStack(spacing: 5) {
@@ -63,6 +67,7 @@ struct WallpaperCardView: View {
                         .padding(.vertical, 4)
                         .background(.ultraThinMaterial, in: Capsule())
                         .overlay(Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 0.6))
+                        .fixedSize()
                     } else if activeDisplayCount > 0 {
                         Text("\(activeDisplayCount) Screen\(activeDisplayCount == 1 ? "" : "s")")
                             .font(.system(size: 10, weight: .medium))
@@ -71,6 +76,7 @@ struct WallpaperCardView: View {
                             .padding(.vertical, 3.5)
                             .background(.ultraThinMaterial, in: Capsule())
                             .overlay(Capsule().strokeBorder(Color.white.opacity(0.15), lineWidth: 0.6))
+                            .fixedSize()
                     }
                 }
                 .padding(11)
@@ -78,44 +84,56 @@ struct WallpaperCardView: View {
                 Spacer()
             }
 
-            // Bottom floating metadata + hover glass controls
+            // Bottom floating metadata + hover glass controls (non-overlapping)
             HStack(alignment: .bottom, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name)
-                        .font(.system(size: 13.5, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                        .shadow(color: .black.opacity(0.5), radius: 3, y: 1)
+                        .truncationMode(.tail)
+                        .shadow(color: .black.opacity(0.55), radius: 3, y: 1)
 
                     Text(subtitleLabel)
-                        .font(.system(size: 11))
+                        .font(.system(size: 10.5))
                         .foregroundStyle(.white.opacity(0.68))
                         .lineLimit(1)
+                        .truncationMode(.tail)
                 }
-
-                Spacer(minLength: 4)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
 
                 if isHovered {
-                    HStack(spacing: 6) {
-                        if item.hasConfigurableProperties {
+                    HStack(spacing: 5) {
+                        Button(action: onBrowseFiles) {
+                            Image(systemName: "folder")
+                                .font(.system(size: 10.5, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 26, height: 26)
+                                .background(.ultraThinMaterial, in: Circle())
+                                .overlay(Circle().strokeBorder(Color.white.opacity(0.24), lineWidth: 0.7))
+                        }
+                        .buttonStyle(.plain)
+                        .help("Browse Local Files in Finder")
+
+                        if item.hasConfigurableProperties || isVideoLike {
                             Button(action: onConfigure) {
                                 Image(systemName: "slider.horizontal.3")
-                                    .font(.system(size: 11, weight: .semibold))
+                                    .font(.system(size: 10.5, weight: .semibold))
                                     .foregroundStyle(.white)
-                                    .frame(width: 28, height: 28)
+                                    .frame(width: 26, height: 26)
                                     .background(.ultraThinMaterial, in: Circle())
                                     .overlay(Circle().strokeBorder(Color.white.opacity(0.24), lineWidth: 0.7))
                             }
                             .buttonStyle(.plain)
-                            .help("Configure Properties")
+                            .help("Configure Wallpaper")
                         }
 
                         if !item.isBundled {
                             Button(role: .destructive, action: onDelete) {
                                 Image(systemName: "trash")
-                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .font(.system(size: 10, weight: .semibold))
                                     .foregroundStyle(.white.opacity(0.92))
-                                    .frame(width: 28, height: 28)
+                                    .frame(width: 26, height: 26)
                                     .background(Color.red.opacity(0.45), in: Circle())
                                     .background(.ultraThinMaterial, in: Circle())
                                     .overlay(Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
@@ -124,11 +142,13 @@ struct WallpaperCardView: View {
                             .help("Remove from Library")
                         }
                     }
+                    .fixedSize()
+                    .layoutPriority(1)
                     .transition(.opacity.combined(with: .scale(scale: 0.92)))
                 }
             }
-            .padding(.horizontal, 13)
-            .padding(.bottom, 12)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 11)
         }
         .aspectRatio(16.0 / 10.0, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -140,10 +160,10 @@ struct WallpaperCardView: View {
         )
         .shadow(
             color: isActive ? Color.white.opacity(0.10) : .black.opacity(0.32),
-            radius: isHovered ? 16 : 8,
-            y: isHovered ? 8 : 4
+            radius: isHovered ? 14 : 8,
+            y: isHovered ? 6 : 4
         )
-        .scaleEffect(isHovered ? 1.018 : 1.0)
+        .scaleEffect(isHovered ? 1.015 : 1.0)
         .animation(.spring(response: 0.24, dampingFraction: 0.82), value: isHovered)
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .onHover { hovering in
@@ -155,10 +175,10 @@ struct WallpaperCardView: View {
         .contextMenu {
             Button("Apply to Selected Target", action: onSelect)
             Button("Apply to All Displays", action: onAssignAll)
-            if item.hasConfigurableProperties {
-                Button("Configure Properties…", action: onConfigure)
+            if item.hasConfigurableProperties || isVideoLike {
+                Button("Configure…", action: onConfigure)
             }
-            Button("Reveal in Finder", action: onRevealInFinder)
+            Button("Browse Local Files…", action: onBrowseFiles)
             if !item.isBundled {
                 Divider()
                 Button("Remove from Library", role: .destructive, action: onDelete)
@@ -221,5 +241,6 @@ struct WallpaperCardView: View {
         .overlay(
             Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.6)
         )
+        .fixedSize()
     }
 }

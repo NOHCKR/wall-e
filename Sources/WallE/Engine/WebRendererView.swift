@@ -11,6 +11,7 @@ final class WebRendererView: NSView, WKNavigationDelegate {
     private var desiredMuted = true
     private var desiredVolume = 0.7
     private var desiredPlaybackRate = 1.0
+    private var desiredRandomVideoStart = false
     private var desiredUserProperties: [String: Any] = [:]
     private var currentSceneDirectory: URL?
     private var currentEntryFile: String = "index.html"
@@ -61,6 +62,7 @@ final class WebRendererView: NSView, WKNavigationDelegate {
         volume: Double,
         playbackRate: Double,
         paused: Bool,
+        randomVideoStart: Bool = false,
         userProperties: [String: Any],
         onCaptureThumbnail: ((NSImage) -> Void)? = nil
     ) {
@@ -70,6 +72,7 @@ final class WebRendererView: NSView, WKNavigationDelegate {
         desiredVolume = volume
         desiredPlaybackRate = playbackRate
         isPausedState = paused
+        desiredRandomVideoStart = randomVideoStart
         desiredUserProperties = userProperties
         isPageLoaded = false
         pendingThumbnailCallback = onCaptureThumbnail
@@ -143,6 +146,14 @@ final class WebRendererView: NSView, WKNavigationDelegate {
         webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
+    func seekVideoToRandomTimestamp() {
+        guard isPageLoaded else { return }
+        webView.evaluateJavaScript(
+            "window.__seekWallpaperVideoRandom && window.__seekWallpaperVideoRandom();",
+            completionHandler: nil
+        )
+    }
+
     /// Sends a full or partial Wallpaper Engine `properties` dictionary (`{ key: { value: ... } }`)
     /// directly to `window.wallpaperPropertyListener.applyUserProperties(...)`.
     func applyUserProperties(_ properties: [String: Any], mergeIntoCache: Bool = true) {
@@ -173,6 +184,9 @@ final class WebRendererView: NSView, WKNavigationDelegate {
         isPageLoaded = true
         setAudio(muted: desiredMuted, volume: desiredVolume)
         setPlaybackRate(desiredPlaybackRate)
+        if desiredRandomVideoStart {
+            seekVideoToRandomTimestamp()
+        }
         if !desiredUserProperties.isEmpty {
             applyUserProperties(desiredUserProperties, mergeIntoCache: false)
         }
@@ -382,6 +396,26 @@ final class WebRendererView: NSView, WKNavigationDelegate {
                 var media = document.querySelectorAll('video, audio');
                 for (var i = 0; i < media.length; i++) {
                     media[i].playbackRate = clamped;
+                }
+            } catch (_) {}
+        };
+
+        window.__seekWallpaperVideoRandom = function() {
+            try {
+                var videos = document.querySelectorAll('video');
+                for (var i = 0; i < videos.length; i++) {
+                    (function(v) {
+                        var jump = function() {
+                            if (v.duration && isFinite(v.duration) && v.duration > 2) {
+                                v.currentTime = v.duration * (0.05 + Math.random() * 0.83);
+                            }
+                        };
+                        if (v.readyState >= 1) {
+                            jump();
+                        } else {
+                            v.addEventListener('loadedmetadata', jump, { once: true });
+                        }
+                    })(videos[i]);
                 }
             } catch (_) {}
         };

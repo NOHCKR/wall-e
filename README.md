@@ -9,7 +9,7 @@ A native macOS live wallpaper engine built with **Swift** (`AppKit` + `SwiftUI` 
 ## Features
 - **Universal macOS 14+ Native Binary** (`arm64` + `x86_64`) with zero Electron overhead.
 - **Triple Renderer Support:**
-  - **Video (`AVFoundation`):** Gapless `.mp4` / `.mov` / `.m4v` looping via `AVQueuePlayer` + `AVPlayerLooper` (`.resizeAspectFill`) with volume, mute, and `0.5x–2.0x` playback speed, plus `.webm` support.
+  - **Video (`AVFoundation`):** Gapless `.mp4` / `.mov` / `.m4v` looping via `AVQueuePlayer` + `AVPlayerLooper` (`.resizeAspectFill`) with volume, mute, `0.5x–2.0x` playback speed, **Random Timestamp Shuffle** (`⇧⌘S`), **Random Start** mode, and `.webm` support.
   - **Interactive Web / Three.js (`WKWebView`):** Custom `wallpaper://local/` `WKURLSchemeHandler` with full MIME types, zero CORS errors, HTTP Range support, and 60fps cursor tracking (`wallpaper:cursor`, `mousemove`, `pointermove`).
   - **Steam Workshop Wallpaper Engine Scenes:** Native `scene.pkg` (`PKGV`) unpacker, `.tex` decoder (LZ4, RGBA8888, RG88, R8, DXT1/3/5, PNG/JPEG), `.mdl` (`MDLS`/`MDLA`) puppet keyframe animator, and live `project.json` property inspector.
 - **Smart Pause & Battery Protection:** Automatically pauses each display independently when covered ≥95% by app windows, on Low Power Mode, display sleep, or screen lock.

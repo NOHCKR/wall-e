@@ -12,18 +12,39 @@ struct WallpaperConfigInspectorView: View {
         engine.wallpaper(for: wallpaperID)
     }
 
+    private func isVideoLike(_ item: WallpaperItem) -> Bool {
+        item.type == .video || item.entryFile == "_walle_webm_player.html"
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if let item {
                 inspectorHeader(item: item)
                 Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.75)
 
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        if isVideoLike(item) {
+                            videoControlsSection(item: item)
+                        }
+
+                        if item.hasConfigurableProperties {
+                            let visibleProps = item.properties.filter {
+                                ProjectJSONParser.isPropertyVisible($0, item: item)
+                            }
+                            ForEach(visibleProps) { prop in
+                                propertyControl(prop: prop, item: item)
+                            }
+                        } else if !isVideoLike(item) {
+                            noPropertiesPlaceholder
+                        }
+                    }
+                    .padding(14)
+                }
+
                 if item.hasConfigurableProperties {
-                    propertiesList(item: item)
                     Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.75)
                     inspectorFooter(item: item)
-                } else {
-                    noPropertiesPlaceholder(item: item)
                 }
             } else {
                 Spacer()
@@ -33,7 +54,7 @@ struct WallpaperConfigInspectorView: View {
                 Spacer()
             }
         }
-        .frame(width: 296)
+        .frame(width: 288)
         .background(Color.black.opacity(0.24))
     }
 
@@ -44,7 +65,7 @@ struct WallpaperConfigInspectorView: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.name)
-                        .font(.system(size: 14.5, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
 
@@ -73,45 +94,113 @@ struct WallpaperConfigInspectorView: View {
                 .help("Close Inspector")
             }
 
-            if !engine.isWallpaperActive(item, forDisplay: selectedDisplayTarget) {
-                Button {
-                    engine.assignWallpaper(item, toDisplay: selectedDisplayTarget)
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 10.5, weight: .bold))
-                        Text(selectedDisplayTarget == nil ? "Set on All Displays" : "Set on Selected Display")
-                            .font(.system(size: 12, weight: .semibold))
+            HStack(spacing: 8) {
+                if !engine.isWallpaperActive(item, forDisplay: selectedDisplayTarget) {
+                    Button {
+                        engine.assignWallpaper(item, toDisplay: selectedDisplayTarget)
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 10, weight: .bold))
+                            Text(selectedDisplayTarget == nil ? "Apply All" : "Apply")
+                                .font(.system(size: 11.5, weight: .semibold))
+                        }
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6.5)
+                        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
-                    .foregroundStyle(.black)
+                    .buttonStyle(.plain)
+                }
+
+                Button {
+                    engine.browseLocalFiles(for: item)
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "folder")
+                            .font(.system(size: 10.5, weight: .medium))
+                        Text("Browse Files")
+                            .font(.system(size: 11.5, weight: .medium))
+                    }
+                    .foregroundStyle(.white.opacity(0.88))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 7)
-                    .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .padding(.vertical, 6.5)
+                    .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay(GlassHairlineBorder(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
+                .help("Open this wallpaper's local folder in Finder")
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 18)
-        .padding(.bottom, 14)
+        .padding(.horizontal, 14)
+        .padding(.top, 16)
+        .padding(.bottom, 12)
     }
 
-    // MARK: - Dynamic Properties List
+    // MARK: - Video Random Timestamp Section
 
-    private func propertiesList(item: WallpaperItem) -> some View {
-        let visibleProps = item.properties.filter {
-            ProjectJSONParser.isPropertyVisible($0, item: item)
-        }
+    private func videoControlsSection(item: WallpaperItem) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text("VIDEO PLAYBACK")
+                .font(.system(size: 10, weight: .semibold))
+                .tracking(0.9)
+                .foregroundStyle(.white.opacity(0.42))
+                .padding(.horizontal, 2)
 
-        return ScrollView(showsIndicators: false) {
-            LazyVStack(alignment: .leading, spacing: 10) {
-                ForEach(visibleProps) { prop in
-                    propertyControl(prop: prop, item: item)
+            // Auto-start videos at a random timestamp toggle
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Random Start Timestamp")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.9))
+                    Text("Start video at a random moment instead of 0:00")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.48))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                Spacer(minLength: 6)
+                Toggle(
+                    "",
+                    isOn: Binding(
+                        get: { engine.settings.isVideoRandomStartEnabled },
+                        set: { engine.setVideoRandomStart($0) }
+                    )
+                )
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .labelsHidden()
             }
-            .padding(14)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(GlassHairlineBorder(cornerRadius: 10))
+
+            // Instant jump to random timestamp button
+            Button {
+                if !engine.isWallpaperActive(item, forDisplay: selectedDisplayTarget) {
+                    engine.assignWallpaper(item, toDisplay: selectedDisplayTarget)
+                }
+                engine.shuffleVideoTimestamp(forDisplay: selectedDisplayTarget)
+            } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text("Jump to Random Timestamp")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(Color.white.opacity(0.11), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .overlay(GlassHairlineBorder(cornerRadius: 9, isEmphasized: true))
+            }
+            .buttonStyle(.plain)
+            .help("Seek this video immediately to a random timestamp")
         }
+        .padding(.bottom, item.hasConfigurableProperties ? 6 : 0)
     }
+
+    // MARK: - Dynamic project.json Property Controls
 
     @ViewBuilder
     private func propertyControl(prop: WallpaperPropertyDefinition, item: WallpaperItem) -> some View {
@@ -332,13 +421,12 @@ struct WallpaperConfigInspectorView: View {
             .buttonStyle(.plain)
             .disabled(item.userPropertyValues.isEmpty)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 11)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
     }
 
-    private func noPropertiesPlaceholder(item: WallpaperItem) -> some View {
+    private var noPropertiesPlaceholder: some View {
         VStack(spacing: 10) {
-            Spacer()
             Image(systemName: "slider.horizontal.3")
                 .font(.system(size: 26, weight: .ultraLight))
                 .foregroundStyle(.white.opacity(0.28))
@@ -349,9 +437,10 @@ struct WallpaperConfigInspectorView: View {
                 .font(.system(size: 11.5))
                 .foregroundStyle(.white.opacity(0.42))
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 22)
-            Spacer()
+                .padding(.horizontal, 14)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 54)
     }
 
     private func pickFile(forKey key: String, item: WallpaperItem) {

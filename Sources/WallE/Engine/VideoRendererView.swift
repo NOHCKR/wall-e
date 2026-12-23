@@ -8,10 +8,12 @@ final class VideoRendererView: NSView {
     private var playerLooper: AVPlayerLooper?
 
     private var currentURL: URL?
+    private var currentAssetDuration: Double = 0
     private var isPausedState: Bool = false
     private var desiredVolume: Float = 0.7
     private var desiredMuted: Bool = true
     private var desiredPlaybackRate: Float = 1.0
+    private var desiredRandomStart: Bool = false
 
     override init(frame frameRect: NSRect) {
         self.queuePlayer = AVQueuePlayer()
@@ -52,14 +54,23 @@ final class VideoRendererView: NSView {
         CATransaction.commit()
     }
 
-    func load(url: URL, muted: Bool, volume: Double, playbackRate: Double, paused: Bool) {
+    func load(
+        url: URL,
+        muted: Bool,
+        volume: Double,
+        playbackRate: Double,
+        paused: Bool,
+        randomStart: Bool = false
+    ) {
         stopAndClear()
 
         currentURL = url
+        currentAssetDuration = 0
         desiredMuted = muted
         desiredVolume = Float(max(0.0, min(1.0, volume)))
         desiredPlaybackRate = Float(max(0.5, min(2.0, playbackRate)))
         isPausedState = paused
+        desiredRandomStart = randomStart
 
         let asset = AVURLAsset(url: url)
         let templateItem = AVPlayerItem(asset: asset)
@@ -74,6 +85,42 @@ final class VideoRendererView: NSView {
         } else {
             queuePlayer.playImmediately(atRate: desiredPlaybackRate)
         }
+
+        // Load duration asynchronously so we can jump to a random timestamp seamlessly
+        Task { @MainActor [weak self] in
+            guard let self, self.currentURL == url else { return }
+            if let dur = try? await asset.load(.duration), dur.seconds.isFinite, dur.seconds > 2.0 {
+                self.currentAssetDuration = dur.seconds
+                if self.desiredRandomStart {
+                    self.seekToRandomTimestamp()
+                }
+            }
+        }
+    }
+
+    func seekToRandomTimestamp() {
+        let dur: Double
+        if currentAssetDuration > 2.0 {
+            dur = currentAssetDuration
+        } else if let itemDur = queuePlayer.currentItem?.duration, itemDur.seconds.isFinite, itemDur.seconds > 2.0 {
+            dur = itemDur.seconds
+            currentAssetDuration = dur
+        } else {
+            return
+        }
+
+        // Pick a random timestamp between 5% and 88% of duration (avoiding black intros/outros)
+        let minSec = dur * 0.05
+        let maxSec = max(minSec + 0.5, dur * 0.88)
+        let targetSec = Double.random(in: minSec...maxSec)
+        let targetTime = CMTime(seconds: targetSec, preferredTimescale: 600)
+
+        queuePlayer.seek(to: targetTime, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, !self.isPausedState else { return }
+                self.queuePlayer.playImmediately(atRate: self.desiredPlaybackRate)
+            }
+        }
     }
 
     func reload() {
@@ -83,7 +130,8 @@ final class VideoRendererView: NSView {
             muted: desiredMuted,
             volume: Double(desiredVolume),
             playbackRate: Double(desiredPlaybackRate),
-            paused: isPausedState
+            paused: isPausedState,
+            randomStart: desiredRandomStart
         )
     }
 

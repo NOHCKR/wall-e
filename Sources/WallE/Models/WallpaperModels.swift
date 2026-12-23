@@ -299,6 +299,7 @@ struct AppSettings: Codable, Equatable {
     var isSmartPauseEnabled: Bool
     var isManuallyPaused: Bool
     var sortOrder: LibrarySortOrder
+    var isVideoRandomStartEnabled: Bool
 
     static var `default`: AppSettings {
         AppSettings(
@@ -310,13 +311,15 @@ struct AppSettings: Codable, Equatable {
             isMouseTrackingEnabled: true,
             isSmartPauseEnabled: true,
             isManuallyPaused: false,
-            sortOrder: .dateAddedDesc
+            sortOrder: .dateAddedDesc,
+            isVideoRandomStartEnabled: false
         )
     }
 
     enum CodingKeys: String, CodingKey {
         case globalWallpaperID, perDisplayWallpaperIDs, isMuted, volume, playbackRate
         case isMouseTrackingEnabled, isSmartPauseEnabled, isManuallyPaused, sortOrder
+        case isVideoRandomStartEnabled
     }
 
     init(
@@ -328,7 +331,8 @@ struct AppSettings: Codable, Equatable {
         isMouseTrackingEnabled: Bool,
         isSmartPauseEnabled: Bool,
         isManuallyPaused: Bool,
-        sortOrder: LibrarySortOrder = .dateAddedDesc
+        sortOrder: LibrarySortOrder = .dateAddedDesc,
+        isVideoRandomStartEnabled: Bool = false
     ) {
         self.globalWallpaperID = globalWallpaperID
         self.perDisplayWallpaperIDs = perDisplayWallpaperIDs
@@ -339,6 +343,7 @@ struct AppSettings: Codable, Equatable {
         self.isSmartPauseEnabled = isSmartPauseEnabled
         self.isManuallyPaused = isManuallyPaused
         self.sortOrder = sortOrder
+        self.isVideoRandomStartEnabled = isVideoRandomStartEnabled
     }
 
     init(from decoder: Decoder) throws {
@@ -352,6 +357,7 @@ struct AppSettings: Codable, Equatable {
         isSmartPauseEnabled = try c.decodeIfPresent(Bool.self, forKey: .isSmartPauseEnabled) ?? true
         isManuallyPaused = try c.decodeIfPresent(Bool.self, forKey: .isManuallyPaused) ?? false
         sortOrder = try c.decodeIfPresent(LibrarySortOrder.self, forKey: .sortOrder) ?? .dateAddedDesc
+        isVideoRandomStartEnabled = try c.decodeIfPresent(Bool.self, forKey: .isVideoRandomStartEnabled) ?? false
     }
 }
 

@@ -14,7 +14,7 @@ struct LibraryView: View {
     @State private var inspectedWallpaperID: UUID? = nil
 
     private let gridColumns = [
-        GridItem(.adaptive(minimum: 220, maximum: 290), spacing: 18)
+        GridItem(.adaptive(minimum: 205, maximum: 280), spacing: 16)
     ]
 
     private var filteredWallpapers: [WallpaperItem] {
@@ -81,11 +81,9 @@ struct LibraryView: View {
 
     var body: some View {
         ZStack {
-            // Native macOS behind-window frosted glass vibrancy
             VisualEffectBlur(material: .hudWindow, blendingMode: .behindWindow, state: .active)
                 .ignoresSafeArea()
 
-            // Subtle smoked obsidian veil so cards & text pop cleanly on any desktop wallpaper
             Color.black.opacity(0.32)
                 .ignoresSafeArea()
 
@@ -105,19 +103,24 @@ struct LibraryView: View {
                     VStack(spacing: 0) {
                         minimalTopBar
 
+                        Rectangle()
+                            .fill(Color.white.opacity(0.06))
+                            .frame(height: 0.75)
+
                         if let errorMsg = engine.lastErrorMessage {
                             errorBanner(errorMsg)
+                                .padding(.top, 10)
                         }
 
                         libraryGrid
                     }
 
-                    // Floating frosted glass control dock
                     floatingControlDock
-                        .padding(.bottom, 18)
-                        .padding(.horizontal, 24)
+                        .padding(.bottom, 16)
+                        .padding(.horizontal, 18)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
 
                 if isInspectorVisible, let inspectID = resolvedInspectedID {
                     Rectangle()
@@ -159,11 +162,11 @@ struct LibraryView: View {
         }
     }
 
-    // MARK: - Minimalist Glass Left Sidebar
+    // MARK: - Minimalist Glass Left Sidebar (Scrollable middle so nothing overlaps!)
 
     private var glassSidebar: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            // Brand header (clear of traffic lights)
+        VStack(alignment: .leading, spacing: 0) {
+            // Pinned Brand Header (clear of macOS traffic lights)
             HStack(spacing: 10) {
                 Group {
                     if let logoURL = Bundle.main.url(forResource: "logo", withExtension: "png"),
@@ -177,7 +180,7 @@ struct LibraryView: View {
                             .aspectRatio(contentMode: .fill)
                     } else {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
                                 .fill(Color.white.opacity(0.12))
                             Image(systemName: "sparkles")
                                 .font(.system(size: 13, weight: .semibold))
@@ -200,134 +203,143 @@ struct LibraryView: View {
                 Spacer()
             }
             .padding(.top, 34)
+            .padding(.bottom, 16)
             .padding(.horizontal, 16)
 
-            // Library Categories
-            VStack(alignment: .leading, spacing: 3) {
-                sidebarSectionLabel("LIBRARY")
+            // Scrollable Navigation + Displays (prevents any vertical collision on small heights)
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        sidebarSectionLabel("LIBRARY")
 
-                ForEach(LibraryFilter.allCases) { filter in
-                    let count = countForFilter(filter)
-                    sidebarNavButton(
-                        title: filter.rawValue,
-                        icon: filter.systemIcon,
-                        badge: "\(count)",
-                        isSelected: selectedFilter == filter
-                    ) {
-                        selectedFilter = filter
+                        ForEach(LibraryFilter.allCases) { filter in
+                            let count = countForFilter(filter)
+                            sidebarNavButton(
+                                title: filter.rawValue,
+                                icon: filter.systemIcon,
+                                badge: "\(count)",
+                                isSelected: selectedFilter == filter
+                            ) {
+                                selectedFilter = filter
+                            }
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        sidebarSectionLabel("DISPLAYS")
+
+                        sidebarNavButton(
+                            title: "All Displays",
+                            icon: "rectangle.on.rectangle",
+                            badge: "\(engine.displays.count)",
+                            isSelected: selectedDisplayTarget == nil
+                        ) {
+                            selectedDisplayTarget = nil
+                        }
+
+                        ForEach(Array(engine.displays.enumerated()), id: \.element.id) { index, display in
+                            sidebarNavButton(
+                                title: display.name.isEmpty ? "Display \(index + 1)" : display.name,
+                                icon: "display",
+                                badge: display.resolutionLabel,
+                                isSelected: selectedDisplayTarget == display.id,
+                                hasAccentDot: engine.settings.perDisplayWallpaperIDs[display.id] != nil
+                            ) {
+                                selectedDisplayTarget = display.id
+                            }
+                        }
                     }
                 }
+                .padding(.horizontal, 10)
+                .padding(.bottom, 12)
             }
-            .padding(.horizontal, 10)
+            .frame(maxHeight: .infinity)
+            .clipped()
 
-            // Displays Target
-            VStack(alignment: .leading, spacing: 3) {
-                sidebarSectionLabel("DISPLAYS")
+            Rectangle()
+                .fill(Color.white.opacity(0.07))
+                .frame(height: 0.75)
 
-                sidebarNavButton(
-                    title: "All Displays",
-                    icon: "rectangle.on.rectangle",
-                    badge: "\(engine.displays.count)",
-                    isSelected: selectedDisplayTarget == nil
-                ) {
-                    selectedDisplayTarget = nil
+            // Pinned Bottom Toggles & Storage / Import Buttons
+            VStack(spacing: 9) {
+                VStack(spacing: 7) {
+                    sidebarToggleRow(
+                        title: "Smart Pause",
+                        icon: "leaf",
+                        isOn: Binding(
+                            get: { engine.settings.isSmartPauseEnabled },
+                            set: { _ in engine.toggleSmartPause() }
+                        )
+                    )
+
+                    sidebarToggleRow(
+                        title: "Mouse Tracking",
+                        icon: "cursorarrow.motionlines",
+                        isOn: Binding(
+                            get: { engine.settings.isMouseTrackingEnabled },
+                            set: { _ in engine.toggleMouseTracking() }
+                        )
+                    )
+
+                    sidebarToggleRow(
+                        title: "Launch at Login",
+                        icon: "power",
+                        isOn: Binding(
+                            get: { engine.isLaunchAtLoginEnabled },
+                            set: { engine.setLaunchAtLogin($0) }
+                        )
+                    )
                 }
 
-                ForEach(Array(engine.displays.enumerated()), id: \.element.id) { index, display in
-                    sidebarNavButton(
-                        title: display.name.isEmpty ? "Display \(index + 1)" : display.name,
-                        icon: "display",
-                        badge: display.resolutionLabel,
-                        isSelected: selectedDisplayTarget == display.id,
-                        hasAccentDot: engine.settings.perDisplayWallpaperIDs[display.id] != nil
-                    ) {
-                        selectedDisplayTarget = display.id
+                HStack(spacing: 6) {
+                    Button(action: engine.openStorageFolder) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "folder")
+                                .font(.system(size: 11, weight: .medium))
+                            Text("Storage Folder")
+                                .font(.system(size: 11.5, weight: .medium))
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(.white.opacity(0.86))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
+                        .background(Color.white.opacity(0.075), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .overlay(GlassHairlineBorder(cornerRadius: 8))
                     }
+                    .buttonStyle(.plain)
+                    .help("Open ~/Library/Application Support/Wall-E/Wallpapers/ in Finder")
+
+                    Button(action: engine.syncStorageFolder) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.84))
+                            .frame(width: 30, height: 29)
+                            .background(Color.white.opacity(0.075), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .overlay(GlassHairlineBorder(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Rescan Storage Folder for manually added or removed files")
                 }
-            }
-            .padding(.horizontal, 10)
 
-            Spacer()
-
-            // Minimal Engine Toggles
-            VStack(spacing: 8) {
-                sidebarToggleRow(
-                    title: "Smart Pause",
-                    icon: "leaf",
-                    isOn: Binding(
-                        get: { engine.settings.isSmartPauseEnabled },
-                        set: { _ in engine.toggleSmartPause() }
-                    )
-                )
-
-                sidebarToggleRow(
-                    title: "Mouse Tracking",
-                    icon: "cursorarrow.motionlines",
-                    isOn: Binding(
-                        get: { engine.settings.isMouseTrackingEnabled },
-                        set: { _ in engine.toggleMouseTracking() }
-                    )
-                )
-
-                sidebarToggleRow(
-                    title: "Launch at Login",
-                    icon: "power",
-                    isOn: Binding(
-                        get: { engine.isLaunchAtLoginEnabled },
-                        set: { engine.setLaunchAtLogin($0) }
-                    )
-                )
-            }
-            .padding(.horizontal, 14)
-
-            // Storage Folder Actions
-            HStack(spacing: 6) {
-                Button(action: engine.openStorageFolder) {
+                Button(action: presentImportPanel) {
                     HStack(spacing: 6) {
-                        Image(systemName: "folder")
-                            .font(.system(size: 11.5, weight: .medium))
-                        Text("Storage Folder")
-                            .font(.system(size: 12, weight: .medium))
+                        Image(systemName: "plus")
+                            .font(.system(size: 11.5, weight: .bold))
+                        Text("Import Wallpapers")
+                            .font(.system(size: 12, weight: .semibold))
+                            .lineLimit(1)
                     }
-                    .foregroundStyle(.white.opacity(0.86))
+                    .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 7.5)
-                    .background(Color.white.opacity(0.075), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    .overlay(GlassHairlineBorder(cornerRadius: 9))
+                    .padding(.vertical, 8)
+                    .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .help("Open ~/Library/Application Support/Wall-E/Wallpapers/ in Finder")
-
-                Button(action: engine.syncStorageFolder) {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.84))
-                        .frame(width: 32, height: 30)
-                        .background(Color.white.opacity(0.075), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                        .overlay(GlassHairlineBorder(cornerRadius: 9))
-                }
-                .buttonStyle(.plain)
-                .help("Rescan Storage Folder for newly added or removed files")
+                .help("Import .mp4/.mov/.webm, HTML/Three.js scenes, or Steam Workshop folders (including 431960)")
             }
             .padding(.horizontal, 14)
-
-            // Minimalist Glass Import Button
-            Button(action: presentImportPanel) {
-                HStack(spacing: 7) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 12, weight: .bold))
-                    Text("Import Wallpapers")
-                        .font(.system(size: 12.5, weight: .semibold))
-                }
-                .foregroundStyle(.black)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8.5)
-                .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 14)
-            .padding(.bottom, 16)
-            .help("Import .mp4/.mov/.webm, HTML/Three.js scenes, or Steam Workshop folders (including 431960)")
+            .padding(.top, 12)
+            .padding(.bottom, 14)
         }
         .frame(width: 222)
         .background(Color.black.opacity(0.20))
@@ -364,7 +376,7 @@ struct LibraryView: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
                 Image(systemName: icon)
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(isSelected ? .white : .white.opacity(0.6))
@@ -374,6 +386,7 @@ struct LibraryView: View {
                     .font(.system(size: 12.5, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? .white : .white.opacity(0.78))
                     .lineLimit(1)
+                    .truncationMode(.tail)
 
                 if hasAccentDot {
                     Circle()
@@ -386,17 +399,18 @@ struct LibraryView: View {
                 Text(badge)
                     .font(.system(size: 10, weight: .medium, design: .rounded))
                     .foregroundStyle(isSelected ? .white.opacity(0.75) : .white.opacity(0.35))
+                    .fixedSize()
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 7)
+            .padding(.vertical, 6.5)
             .background(
                 isSelected ? Color.white.opacity(0.12) : Color.clear,
-                in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
             )
             .overlay(
                 Group {
                     if isSelected {
-                        GlassHairlineBorder(cornerRadius: 9)
+                        GlassHairlineBorder(cornerRadius: 8)
                     }
                 }
             )
@@ -407,13 +421,14 @@ struct LibraryView: View {
     private func sidebarToggleRow(title: String, icon: String, isOn: Binding<Bool>) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 11.5))
+                .font(.system(size: 11))
                 .foregroundStyle(.white.opacity(0.55))
                 .frame(width: 15)
             Text(title)
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(.white.opacity(0.78))
-            Spacer()
+                .lineLimit(1)
+            Spacer(minLength: 4)
             Toggle("", isOn: isOn)
                 .toggleStyle(.switch)
                 .controlSize(.mini)
@@ -430,106 +445,149 @@ struct LibraryView: View {
         }
     }
 
-    // MARK: - Minimal Top Bar
+    // MARK: - Responsive Top Bar (Automatically adapts to 2 rows when Inspector opens or window narrows!)
 
     private var minimalTopBar: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(selectedFilter.rawValue)
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(.white)
-                Text(targetCaption)
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(.white.opacity(0.48))
+        ViewThatFits(in: .horizontal) {
+            // Wide single-row layout
+            HStack(spacing: 10) {
+                headerTitleStack
+                Spacer(minLength: 12)
+                searchField(width: 165)
+                sortMenuPill(compact: false)
+                configureTogglePill
             }
 
-            Spacer()
+            // Medium single-row layout (compact sort icon)
+            HStack(spacing: 8) {
+                headerTitleStack
+                Spacer(minLength: 8)
+                searchField(width: 135)
+                sortMenuPill(compact: true)
+                configureTogglePill
+            }
 
-            // Frosted Search Capsule
-            HStack(spacing: 7) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(.white.opacity(0.45))
-                TextField("Search…", text: $searchText)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 12.5))
-                if !searchText.isEmpty {
-                    Button {
-                        searchText = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 11))
-                            .foregroundStyle(.white.opacity(0.45))
-                    }
-                    .buttonStyle(.plain)
+            // Narrow / Inspector-open stacked 2-row layout (zero overlap guaranteed)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    headerTitleStack
+                    Spacer(minLength: 8)
+                    configureTogglePill
+                }
+                HStack(spacing: 8) {
+                    searchField(width: nil)
+                    sortMenuPill(compact: false)
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .frame(width: 190)
-            .background(Color.white.opacity(0.065), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.75))
+        }
+        .padding(.horizontal, 22)
+        .padding(.top, 18)
+        .padding(.bottom, 12)
+    }
 
-            // Sort Menu Pill
-            Menu {
-                ForEach(LibrarySortOrder.allCases) { order in
-                    Button {
-                        engine.setSortOrder(order)
-                    } label: {
-                        HStack {
-                            Text(order.rawValue)
-                            if engine.settings.sortOrder == order {
-                                Image(systemName: "checkmark")
-                            }
+    private var headerTitleStack: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(selectedFilter.rawValue)
+                .font(.system(size: 19, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            Text(targetCaption)
+                .font(.system(size: 11))
+                .foregroundStyle(.white.opacity(0.48))
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+    }
+
+    private func searchField(width: CGFloat?) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 11))
+                .foregroundStyle(.white.opacity(0.45))
+            TextField("Search…", text: $searchText)
+                .textFieldStyle(.plain)
+                .font(.system(size: 12))
+            if !searchText.isEmpty {
+                Button {
+                    searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.white.opacity(0.45))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 11)
+        .padding(.vertical, 6.5)
+        .frame(width: width)
+        .frame(maxWidth: width == nil ? .infinity : nil)
+        .background(Color.white.opacity(0.065), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.75))
+    }
+
+    private func sortMenuPill(compact: Bool) -> some View {
+        Menu {
+            ForEach(LibrarySortOrder.allCases) { order in
+                Button {
+                    engine.setSortOrder(order)
+                } label: {
+                    HStack {
+                        Text(order.rawValue)
+                        if engine.settings.sortOrder == order {
+                            Image(systemName: "checkmark")
                         }
                     }
                 }
-            } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "arrow.up.arrow.down")
-                        .font(.system(size: 10.5, weight: .semibold))
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.system(size: 10.5, weight: .semibold))
+                if !compact {
                     Text(engine.settings.sortOrder.rawValue)
                         .font(.system(size: 11.5, weight: .medium))
+                        .lineLimit(1)
                 }
-                .foregroundStyle(.white.opacity(0.86))
-                .padding(.horizontal, 11)
-                .padding(.vertical, 7)
-                .background(Color.white.opacity(0.075), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.75))
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .help("Sort Wallpapers")
-
-            // Configure Inspector Toggle Pill
-            Button {
-                withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
-                    isInspectorVisible.toggle()
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 11.5, weight: .semibold))
-                    Text("Configure")
-                        .font(.system(size: 12, weight: .medium))
-                }
-                .foregroundStyle(isInspectorVisible ? .black : .white.opacity(0.88))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(
-                    isInspectorVisible ? Color.white.opacity(0.92) : Color.white.opacity(0.075),
-                    in: Capsule()
-                )
-                .overlay(
-                    Capsule().strokeBorder(Color.white.opacity(isInspectorVisible ? 0.0 : 0.14), lineWidth: 0.75)
-                )
-            }
-            .buttonStyle(.plain)
-            .help("Show Wallpaper Engine project.json Settings")
+            .foregroundStyle(.white.opacity(0.86))
+            .padding(.horizontal, compact ? 10 : 11)
+            .padding(.vertical, 6.5)
+            .background(Color.white.opacity(0.075), in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.75))
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 20)
-        .padding(.bottom, 14)
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help("Sort Wallpapers (\(engine.settings.sortOrder.rawValue))")
+    }
+
+    private var configureTogglePill: some View {
+        Button {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
+                isInspectorVisible.toggle()
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("Configure")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(isInspectorVisible ? .black : .white.opacity(0.88))
+            .padding(.horizontal, 11)
+            .padding(.vertical, 6.5)
+            .background(
+                isInspectorVisible ? Color.white.opacity(0.92) : Color.white.opacity(0.075),
+                in: Capsule()
+            )
+            .overlay(
+                Capsule().strokeBorder(Color.white.opacity(isInspectorVisible ? 0.0 : 0.14), lineWidth: 0.75)
+            )
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .help("Show Wallpaper Settings & Local File Browser")
     }
 
     private var targetCaption: String {
@@ -563,11 +621,10 @@ struct LibraryView: View {
         .padding(.vertical, 9)
         .background(Color.red.opacity(0.25), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(GlassHairlineBorder(cornerRadius: 10))
-        .padding(.horizontal, 24)
-        .padding(.bottom, 10)
+        .padding(.horizontal, 22)
     }
 
-    // MARK: - Gallery Grid
+    // MARK: - Gallery Grid (Clipped cleanly below top bar!)
 
     private var libraryGrid: some View {
         ScrollView(showsIndicators: false) {
@@ -588,7 +645,7 @@ struct LibraryView: View {
                 .padding(.top, 110)
                 .padding(.horizontal, 32)
             } else {
-                LazyVGrid(columns: gridColumns, spacing: 18) {
+                LazyVGrid(columns: gridColumns, spacing: 16) {
                     ForEach(filteredWallpapers) { item in
                         let assignedCount = engine.displays.filter {
                             engine.assignedWallpaperID(for: $0.id) == item.id
@@ -615,8 +672,8 @@ struct LibraryView: View {
                                 inspectedWallpaperID = item.id
                                 engine.assignWallpaper(item, toDisplay: nil)
                             },
-                            onRevealInFinder: {
-                                engine.revealInFinder(item)
+                            onBrowseFiles: {
+                                engine.browseLocalFiles(for: item)
                             },
                             onDelete: {
                                 if inspectedWallpaperID == item.id {
@@ -628,24 +685,33 @@ struct LibraryView: View {
                         .id("\(item.id.uuidString)-\(engine.thumbnailRevision)")
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 6)
-                .padding(.bottom, 96) // Clear the floating bottom glass dock
+                .padding(.horizontal, 22)
+                .padding(.top, 14)
+                .padding(.bottom, 92)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
     }
 
-    // MARK: - Floating Frosted-Glass Control Dock
+    // MARK: - Responsive Floating Frosted-Glass Control Dock
 
     private var floatingControlDock: some View {
-        HStack(spacing: 14) {
+        ViewThatFits(in: .horizontal) {
+            dockPill(showTitle: true, sliderWidth: 78)
+            dockPill(showTitle: false, sliderWidth: 72)
+            dockPill(showTitle: false, sliderWidth: 52)
+        }
+    }
+
+    private func dockPill(showTitle: Bool, sliderWidth: CGFloat) -> some View {
+        HStack(spacing: 11) {
             // Play / Pause
             Button(action: engine.toggleManualPlayPause) {
                 Image(systemName: engine.settings.isManuallyPaused ? "play.fill" : "pause.fill")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 11.5, weight: .bold))
                     .foregroundStyle(.black)
-                    .frame(width: 30, height: 30)
+                    .frame(width: 28, height: 28)
                     .background(Color.white.opacity(0.92), in: Circle())
             }
             .buttonStyle(.plain)
@@ -654,32 +720,63 @@ struct LibraryView: View {
             // Reload
             Button(action: engine.reloadAllScenes) {
                 Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.85))
-                    .frame(width: 28, height: 28)
+                    .frame(width: 27, height: 27)
                     .background(Color.white.opacity(0.08), in: Circle())
             }
             .buttonStyle(.plain)
             .help("Reload Active Wallpaper")
 
-            Rectangle().fill(Color.white.opacity(0.14)).frame(width: 0.75, height: 18)
+            // Video Shuffle / Random Timestamp Jump (shown when a video wallpaper is active!)
+            if engine.hasActiveVideoDisplay {
+                Button {
+                    engine.shuffleVideoTimestamp(forDisplay: selectedDisplayTarget)
+                } label: {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(engine.settings.isVideoRandomStartEnabled ? .black : .white.opacity(0.9))
+                        .frame(width: 27, height: 27)
+                        .background(
+                            engine.settings.isVideoRandomStartEnabled ? Color.white.opacity(0.90) : Color.white.opacity(0.10),
+                            in: Circle()
+                        )
+                }
+                .buttonStyle(.plain)
+                .help("Jump Video to Random Timestamp (Right-click or Configure for Auto Random Start)")
+                .contextMenu {
+                    Button("Jump to Random Timestamp Now") {
+                        engine.shuffleVideoTimestamp(forDisplay: selectedDisplayTarget)
+                    }
+                    Toggle(
+                        "Always Start Videos at Random Timestamp",
+                        isOn: Binding(
+                            get: { engine.settings.isVideoRandomStartEnabled },
+                            set: { engine.setVideoRandomStart($0) }
+                        )
+                    )
+                }
+            }
 
-            // Active Title
-            Text(engine.activeWallpaperSummaryName)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
-                .lineLimit(1)
-                .frame(maxWidth: 160, alignment: .leading)
+            if showTitle {
+                Rectangle().fill(Color.white.opacity(0.14)).frame(width: 0.75, height: 16)
 
-            Rectangle().fill(Color.white.opacity(0.14)).frame(width: 0.75, height: 18)
+                Text(engine.activeWallpaperSummaryName)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+                    .frame(maxWidth: 135, alignment: .leading)
+            }
+
+            Rectangle().fill(Color.white.opacity(0.14)).frame(width: 0.75, height: 16)
 
             // Mute + Volume
-            HStack(spacing: 7) {
+            HStack(spacing: 6) {
                 Button(action: engine.toggleMute) {
                     Image(systemName: engine.settings.isMuted || engine.settings.volume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                        .font(.system(size: 12))
+                        .font(.system(size: 11.5))
                         .foregroundStyle(engine.settings.isMuted ? .white.opacity(0.45) : .white)
-                        .frame(width: 18)
+                        .frame(width: 17)
                 }
                 .buttonStyle(.plain)
 
@@ -690,14 +787,14 @@ struct LibraryView: View {
                     ),
                     in: 0.0...1.0
                 )
-                .frame(width: 82)
+                .frame(width: sliderWidth)
                 .tint(.white.opacity(0.88))
             }
 
-            Rectangle().fill(Color.white.opacity(0.14)).frame(width: 0.75, height: 18)
+            Rectangle().fill(Color.white.opacity(0.14)).frame(width: 0.75, height: 16)
 
             // Speed
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 Slider(
                     value: Binding(
                         get: { engine.settings.playbackRate },
@@ -706,20 +803,20 @@ struct LibraryView: View {
                     in: 0.5...2.0,
                     step: 0.1
                 )
-                .frame(width: 72)
+                .frame(width: max(48, sliderWidth - 10))
                 .tint(.white.opacity(0.88))
 
                 Text(String(format: "%.1fx", engine.settings.playbackRate))
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.72))
-                    .frame(width: 30, alignment: .trailing)
+                    .frame(width: 28, alignment: .trailing)
             }
             .help("Playback Speed (0.5x – 2.0x)")
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
+        .padding(.horizontal, 13)
+        .padding(.vertical, 8.5)
         .background(.ultraThinMaterial, in: Capsule())
-        .background(Color.black.opacity(0.32), in: Capsule())
+        .background(Color.black.opacity(0.36), in: Capsule())
         .overlay(
             Capsule()
                 .strokeBorder(
