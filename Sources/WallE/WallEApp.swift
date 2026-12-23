@@ -92,6 +92,14 @@ struct WallEApp: App {
             )
         )
 
+        Toggle(
+            "Launch at Login",
+            isOn: Binding(
+                get: { engine.isLaunchAtLoginEnabled },
+                set: { engine.setLaunchAtLogin($0) }
+            )
+        )
+
         Divider()
 
         Button("Open Library…") {

@@ -268,6 +268,15 @@ struct LibraryView: View {
                         set: { _ in engine.toggleMouseTracking() }
                     )
                 )
+
+                sidebarToggleRow(
+                    title: "Launch at Login",
+                    icon: "power",
+                    isOn: Binding(
+                        get: { engine.isLaunchAtLoginEnabled },
+                        set: { engine.setLaunchAtLogin($0) }
+                    )
+                )
             }
             .padding(.horizontal, 14)
 

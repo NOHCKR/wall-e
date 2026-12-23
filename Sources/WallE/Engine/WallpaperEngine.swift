@@ -14,6 +14,7 @@ final class WallpaperEngine: ObservableObject {
     @Published private(set) var thumbnailRevision: Int = 0
     @Published private(set) var isImporting: Bool = false
     @Published private(set) var importStatusText: String?
+    @Published private(set) var isLaunchAtLoginEnabled: Bool = false
 
     let store = LibraryStore()
 
@@ -43,6 +44,7 @@ final class WallpaperEngine: ObservableObject {
     private var sessions: [String: DisplaySession] = [:]
     private let mouseTracker = MouseTracker()
     private let smartPauseMonitor = SmartPauseMonitor()
+    private let launchAtLoginManager = LaunchAtLoginManager()
     private lazy var backdropSync = DesktopBackdropSync(appSupportDirectory: store.appSupportDirectory)
     private var screenObserver: NSObjectProtocol?
     private var hasStarted = false
@@ -82,6 +84,7 @@ final class WallpaperEngine: ObservableObject {
         configureSmartPauseMonitor()
         generateMissingVideoThumbnails()
         syncStorageFolder()
+        isLaunchAtLoginEnabled = launchAtLoginManager.isEnabled
     }
 
     func shutdown() {
@@ -377,6 +380,18 @@ final class WallpaperEngine: ObservableObject {
     func setSortOrder(_ order: LibrarySortOrder) {
         settings.sortOrder = order
         store.saveSettings(settings)
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        let result = launchAtLoginManager.setEnabled(enabled)
+        isLaunchAtLoginEnabled = launchAtLoginManager.isEnabled
+        if !result.success, let msg = result.errorMessage {
+            lastErrorMessage = msg
+        }
+    }
+
+    func toggleLaunchAtLogin() {
+        setLaunchAtLogin(!isLaunchAtLoginEnabled)
     }
 
     // MARK: - Storage Folder Management

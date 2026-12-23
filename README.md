@@ -14,6 +14,7 @@ A native macOS live wallpaper engine built with **Swift** (`AppKit` + `SwiftUI` 
   - **Steam Workshop Wallpaper Engine Scenes:** Native `scene.pkg` (`PKGV`) unpacker, `.tex` decoder (LZ4, RGBA8888, RG88, R8, DXT1/3/5, PNG/JPEG), `.mdl` (`MDLS`/`MDLA`) puppet keyframe animator, and live `project.json` property inspector.
 - **Smart Pause & Battery Protection:** Automatically pauses each display independently when covered ≥95% by app windows, on Low Power Mode, display sleep, or screen lock.
 - **Multi-Display & Menu Bar Sync:** One desktop window per connected monitor, hot-plug support, and automatic macOS menu bar tint syncing.
+- **Launch at Login & Storage Manager:** Built-in **Launch at Login** toggle (`SMAppService` + LaunchAgent fallback), one-click **Open Storage Folder** (`⌘O`), automatic Finder folder sync, and in-app Library sorting.
 - **Minimalist Frosted-Glass UI:** Native macOS vibrancy sidebar, edge-to-edge gallery cards, floating glass control dock, and slide-over `project.json` configurator.
 
 ## Quick Start
