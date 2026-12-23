@@ -45,6 +45,7 @@ final class WallpaperEngine: ObservableObject {
     private let mouseTracker = MouseTracker()
     private let smartPauseMonitor = SmartPauseMonitor()
     private let launchAtLoginManager = LaunchAtLoginManager()
+    private let lockScreenSyncManager = LockScreenSyncManager()
     private lazy var backdropSync = DesktopBackdropSync(appSupportDirectory: store.appSupportDirectory)
     private var screenObserver: NSObjectProtocol?
     private var hasStarted = false
@@ -85,6 +86,9 @@ final class WallpaperEngine: ObservableObject {
         generateMissingVideoThumbnails()
         syncStorageFolder()
         isLaunchAtLoginEnabled = launchAtLoginManager.isEnabled
+        if settings.isLockScreenEnabled {
+            syncActiveWallpaperToLockScreen(openSettingsIfNew: false)
+        }
     }
 
     func shutdown() {
@@ -212,6 +216,9 @@ final class WallpaperEngine: ObservableObject {
         }
         store.saveSettings(settings)
         applyWallpapersToAllDisplays(forceReload: false)
+        if settings.isLockScreenEnabled {
+            syncActiveWallpaperToLockScreen(openSettingsIfNew: false)
+        }
     }
 
     func reloadAllScenes() {
@@ -314,6 +321,9 @@ final class WallpaperEngine: ObservableObject {
         for session in sessions.values where session.loadedWallpaperID == wallpaperID {
             session.webView?.applyUserProperties(delta)
         }
+        if settings.isLockScreenEnabled && primaryActiveWallpaper()?.id == wallpaperID {
+            syncActiveWallpaperToLockScreen(openSettingsIfNew: false)
+        }
     }
 
     func pickPropertyFile(forKey key: String, wallpaperID: UUID, sourceURL: URL) {
@@ -373,6 +383,9 @@ final class WallpaperEngine: ObservableObject {
             session.videoView?.setPlaybackRate(clamped)
             session.webView?.setPlaybackRate(clamped)
         }
+        if settings.isLockScreenEnabled {
+            syncActiveWallpaperToLockScreen(openSettingsIfNew: false)
+        }
     }
 
     func toggleMouseTracking() {
@@ -412,6 +425,47 @@ final class WallpaperEngine: ObservableObject {
     func setVideoRandomStart(_ enabled: Bool) {
         settings.isVideoRandomStartEnabled = enabled
         store.saveSettings(settings)
+        if settings.isLockScreenEnabled {
+            syncActiveWallpaperToLockScreen(openSettingsIfNew: false)
+        }
+    }
+
+    // MARK: - Lock Screen Live Wallpaper Sync (Wall-E.saver)
+
+    func setLockScreenEnabled(_ enabled: Bool) {
+        settings.isLockScreenEnabled = enabled
+        store.saveSettings(settings)
+        if enabled {
+            syncActiveWallpaperToLockScreen(openSettingsIfNew: true)
+        } else {
+            lockScreenSyncManager.disable()
+        }
+    }
+
+    func openLockScreenSettings() {
+        lockScreenSyncManager.openSystemScreenSaverSettings()
+    }
+
+    private func primaryActiveWallpaper() -> WallpaperItem? {
+        if let firstDisplay = displays.first,
+           let assigned = assignedWallpaperID(for: firstDisplay.id),
+           let item = wallpaper(for: assigned) {
+            return item
+        }
+        return wallpaper(for: settings.globalWallpaperID) ?? wallpapers.first
+    }
+
+    private func syncActiveWallpaperToLockScreen(openSettingsIfNew: Bool) {
+        guard let item = primaryActiveWallpaper(),
+              let contentURL = store.resolveContentURL(for: item) else { return }
+
+        lockScreenSyncManager.syncWallpaper(
+            item: item,
+            contentURL: contentURL,
+            playbackRate: settings.playbackRate,
+            randomStart: settings.isVideoRandomStartEnabled,
+            openSettingsIfNewlyInstalled: openSettingsIfNew
+        )
     }
 
     /// Jumps active video wallpapers immediately to a random timestamp (5%–88% of duration).

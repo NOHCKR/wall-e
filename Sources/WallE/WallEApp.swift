@@ -115,6 +115,20 @@ struct WallEApp: App {
             )
         )
 
+        Toggle(
+            "Play on Lock Screen",
+            isOn: Binding(
+                get: { engine.settings.isLockScreenEnabled },
+                set: { engine.setLockScreenEnabled($0) }
+            )
+        )
+
+        if engine.settings.isLockScreenEnabled {
+            Button("Open Lock Screen / Screen Saver Settings…") {
+                engine.openLockScreenSettings()
+            }
+        }
+
         Divider()
 
         Button("Open Library…") {

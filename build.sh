@@ -41,6 +41,20 @@ else
   echo "Warning: DefaultScene directory not found." >&2
 fi
 
+if [[ -f "${SCRIPT_DIR}/ScreenSaver/WallEScreenSaverView.swift" ]]; then
+  echo "    Building Wall-E.saver Lock Screen plugin..."
+  SAVER_BUNDLE="${RESOURCES_DIR}/Wall-E.saver"
+  mkdir -p "${SAVER_BUNDLE}/Contents/MacOS" "${SAVER_BUNDLE}/Contents/Resources"
+  swiftc -O -swift-version 5 -parse-as-library \
+    -Xlinker -bundle \
+    -framework AppKit -framework ScreenSaver -framework AVFoundation -framework WebKit \
+    "${SCRIPT_DIR}/ScreenSaver/WallEScreenSaverView.swift" \
+    -o "${SAVER_BUNDLE}/Contents/MacOS/${APP_NAME}"
+  cp "${SCRIPT_DIR}/ScreenSaver/Info.plist" "${SAVER_BUNDLE}/Contents/Info.plist"
+  [[ -f "${SCRIPT_DIR}/Resources/logo.png" ]] && cp "${SCRIPT_DIR}/Resources/logo.png" "${SAVER_BUNDLE}/Contents/Resources/logo.png"
+  [[ -d "${SCRIPT_DIR}/DefaultScene" ]] && cp -R "${SCRIPT_DIR}/DefaultScene" "${SAVER_BUNDLE}/Contents/Resources/DefaultScene"
+fi
+
 printf 'APPL????' > "${CONTENTS_DIR}/PkgInfo"
 
 echo "==> [3/4] Ad-hoc signing ${APP_NAME}.app..."

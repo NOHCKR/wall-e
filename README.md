@@ -15,6 +15,7 @@ A native macOS live wallpaper engine built with **Swift** (`AppKit` + `SwiftUI` 
 - **Smart Pause & Battery Protection:** Automatically pauses each display independently when covered ≥95% by app windows, on Low Power Mode, display sleep, or screen lock.
 - **Multi-Display & Menu Bar Sync:** One desktop window per connected monitor, hot-plug support, and automatic macOS menu bar tint syncing.
 - **Launch at Login & Storage Manager:** Built-in **Launch at Login** toggle (`SMAppService` + LaunchAgent fallback), one-click **Open Storage Folder** (`⌘O`), automatic Finder folder sync, and in-app Library sorting.
+- **Play on Lock Screen (`Wall-E.saver`):** Native macOS Screen Saver / Lock Screen plugin bundled inside `Wall-E.app` — toggle **Play on Lock Screen** to auto-sync your active Video, Three.js, or Workshop Scene directly onto the macOS Lock Screen.
 - **Minimalist Frosted-Glass UI:** Native macOS vibrancy sidebar, edge-to-edge gallery cards, floating glass control dock, and slide-over `project.json` configurator.
 
 ## Quick Start

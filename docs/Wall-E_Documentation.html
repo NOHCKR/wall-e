@@ -504,6 +504,11 @@
         <td>Automatically starts Wall-E when you turn on or log into your Mac (native <code>SMAppService</code> with LaunchAgent fallback; also available in the Library sidebar).</td>
       </tr>
       <tr>
+        <td><strong>Play on Lock Screen</strong></td>
+        <td>—</td>
+        <td>Installs &amp; auto-syncs the native <code>Wall-E.saver</code> Screen Saver plugin so your active Video, Three.js, or Workshop Scene plays live on the macOS Lock Screen.</td>
+      </tr>
+      <tr>
         <td><strong>Open Library…</strong></td>
         <td><kbd>&#8984;L</kbd></td>
         <td>Opens the frosted-glass Wall-E Library window. (Re-opening <code>Wall-E.app</code> from Finder/Spotlight also opens it.)</td>
@@ -821,7 +826,11 @@
       </tr>
       <tr>
         <td><code>Sources/WallE/Engine/*</code></td>
-        <td><code>WallpaperEngine</code>, <code>WallpaperWindow</code>, <code>VideoRendererView</code>, <code>WebRendererView</code>, <code>WallpaperSchemeHandler</code>, <code>MouseTracker</code>, <code>SmartPauseMonitor</code>, <code>DesktopBackdropSync</code>, <code>LaunchAtLoginManager</code>.</td>
+        <td><code>WallpaperEngine</code>, <code>WallpaperWindow</code>, <code>VideoRendererView</code>, <code>WebRendererView</code>, <code>WallpaperSchemeHandler</code>, <code>MouseTracker</code>, <code>SmartPauseMonitor</code>, <code>DesktopBackdropSync</code>, <code>LaunchAtLoginManager</code>, <code>LockScreenSyncManager</code>.</td>
+      </tr>
+      <tr>
+        <td><code>ScreenSaver/</code></td>
+        <td>Native Universal <code>Wall-E.saver</code> (<code>WallEScreenSaverView.swift</code> + <code>Info.plist</code>) bundled inside <code>Wall-E.app</code> for live Lock Screen playback.</td>
       </tr>
       <tr>
         <td><code>Sources/WallE/Storage/*</code></td>

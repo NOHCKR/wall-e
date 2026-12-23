@@ -46,6 +46,24 @@ if [[ -d "${SCRIPT_DIR}/DefaultScene" ]]; then
   cp -R "${SCRIPT_DIR}/DefaultScene" "${APP_BUNDLE}/Contents/Resources/DefaultScene"
 fi
 
+if [[ -f "${SCRIPT_DIR}/ScreenSaver/WallEScreenSaverView.swift" ]]; then
+  echo "    Building Universal Wall-E.saver Lock Screen plugin (arm64 + x86_64)..."
+  SAVER_TMP="${SCRIPT_DIR}/.build/saver"
+  mkdir -p "$SAVER_TMP"
+  swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-macosx14.0 \
+    -Xlinker -bundle -framework AppKit -framework ScreenSaver -framework AVFoundation -framework WebKit \
+    "${SCRIPT_DIR}/ScreenSaver/WallEScreenSaverView.swift" -o "${SAVER_TMP}/${APP_NAME}-arm64"
+  swiftc -O -swift-version 5 -parse-as-library -target x86_64-apple-macosx14.0 \
+    -Xlinker -bundle -framework AppKit -framework ScreenSaver -framework AVFoundation -framework WebKit \
+    "${SCRIPT_DIR}/ScreenSaver/WallEScreenSaverView.swift" -o "${SAVER_TMP}/${APP_NAME}-x86_64"
+  SAVER_BUNDLE="${APP_BUNDLE}/Contents/Resources/Wall-E.saver"
+  mkdir -p "${SAVER_BUNDLE}/Contents/MacOS" "${SAVER_BUNDLE}/Contents/Resources"
+  lipo -create "${SAVER_TMP}/${APP_NAME}-arm64" "${SAVER_TMP}/${APP_NAME}-x86_64" -output "${SAVER_BUNDLE}/Contents/MacOS/${APP_NAME}"
+  cp "${SCRIPT_DIR}/ScreenSaver/Info.plist" "${SAVER_BUNDLE}/Contents/Info.plist"
+  [[ -f "${SCRIPT_DIR}/Resources/logo.png" ]] && cp "${SCRIPT_DIR}/Resources/logo.png" "${SAVER_BUNDLE}/Contents/Resources/logo.png"
+  [[ -d "${SCRIPT_DIR}/DefaultScene" ]] && cp -R "${SCRIPT_DIR}/DefaultScene" "${SAVER_BUNDLE}/Contents/Resources/DefaultScene"
+fi
+
 printf 'APPL????' > "${APP_BUNDLE}/Contents/PkgInfo"
 
 echo "==> [3/4] Ad-hoc signing ${APP_NAME}.app..."

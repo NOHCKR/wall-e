@@ -289,6 +289,15 @@ struct LibraryView: View {
                             set: { engine.setLaunchAtLogin($0) }
                         )
                     )
+
+                    sidebarToggleRow(
+                        title: "Play on Lock Screen",
+                        icon: "lock.display",
+                        isOn: Binding(
+                            get: { engine.settings.isLockScreenEnabled },
+                            set: { engine.setLockScreenEnabled($0) }
+                        )
+                    )
                 }
 
                 HStack(spacing: 6) {
