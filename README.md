@@ -2,14 +2,14 @@
   <img src="Resources/logo.png" width="96" alt="Wall-E Logo" />
 </p>
 
-# Wall-E (`v1.1.0`)
+# Wall-E (`v1.2.0`)
 
 A native macOS live wallpaper engine built with **Swift** (`AppKit` + `SwiftUI` + `WebKit` + `AVFoundation` + `ScreenSaver`) and **Swift Package Manager** — no Xcode project required.
 
 ## Install / Update via DMG (Recommended)
 1. Quit any running **Wall-E** from the menu bar (`⌘Q`).
 2. Open **[Wall-E.dmg](Wall-E.dmg)** and drag **`Wall-E.app`** into **`Applications`** (click **Replace** when updating).
-3. Launch **Wall-E** from `/Applications` — check the sidebar header or menu bar for the live version badge (`v1.1.0`).
+3. Launch **Wall-E** from `/Applications` — check the sidebar header or menu bar for the live version badge (`v1.2.0`, clickable for in-app release notes).
    - *First launch on another Mac (Gatekeeper):*
      ```bash
      xattr -cr /Applications/Wall-E.app && open /Applications/Wall-E.app
@@ -36,5 +36,6 @@ A native macOS live wallpaper engine built with **Swift** (`AppKit` + `SwiftUI` 
   ./build.sh
   ```
 
-## Documentation
-Read the full 6-page user & technical guide in **[docs/Wall-E_Documentation.pdf](docs/Wall-E_Documentation.pdf)**.
+## Documentation & Changelog
+- Read the full user & technical guide in **[docs/Wall-E_Documentation.pdf](docs/Wall-E_Documentation.pdf)**.
+- See full release history in **[CHANGELOG.md](CHANGELOG.md)**.

@@ -12,6 +12,7 @@ struct LibraryView: View {
     @State private var isDropTargeted: Bool = false
     @State private var isInspectorVisible: Bool = false
     @State private var inspectedWallpaperID: UUID? = nil
+    @State private var isChangelogPopoverPresented: Bool = false
 
     private let gridColumns = [
         GridItem(.adaptive(minimum: 205, maximum: 280), spacing: 16)
@@ -198,12 +199,21 @@ struct LibraryView: View {
                         Text("Wall-E")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(.white)
-                        Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0")")
-                            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
-                            .foregroundStyle(.white.opacity(0.45))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1.5)
-                            .background(Color.white.opacity(0.08), in: Capsule())
+                        Button {
+                            isChangelogPopoverPresented.toggle()
+                        } label: {
+                            Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0")")
+                                .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.62))
+                                .padding(.horizontal, 5.5)
+                                .padding(.vertical, 1.5)
+                                .background(Color.white.opacity(0.09), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .help("View Changelog / What's New")
+                        .popover(isPresented: $isChangelogPopoverPresented, arrowEdge: .trailing) {
+                            changelogPopoverView
+                        }
                     }
                     liveStatusPill
                 }
@@ -360,6 +370,84 @@ struct LibraryView: View {
         }
         .frame(width: 222)
         .background(Color.black.opacity(0.20))
+    }
+
+    private var changelogPopoverView: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Wall-E Changelog")
+                    .font(.system(size: 13.5, weight: .bold))
+                    .foregroundStyle(.white)
+                Spacer()
+                Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0")")
+                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.65))
+            }
+
+            Divider().overlay(Color.white.opacity(0.1))
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 12) {
+                    changelogEntry(
+                        version: "v1.2.0",
+                        date: "2026-12-23",
+                        items: [
+                            "Uniform 16:10 wallpaper cards with zero grid overlap",
+                            "Play on Lock Screen via bundled Wall-E.saver plugin",
+                            "Video Random Timestamp Shuffle (⇧⌘S) & Random Start",
+                            "Per-wallpaper Browse Local Files on cards & inspector",
+                            "Launch at Login toggle & responsive header/sidebar/dock"
+                        ]
+                    )
+                    changelogEntry(
+                        version: "v1.1.0",
+                        date: "2026-12-22",
+                        items: [
+                            "Readable Storage Folder, Open Folder (⌘O) & auto-sync",
+                            "In-app Library sorting (Newest, Oldest, Name, Type)",
+                            "Custom rocket-orbit app icon & sidebar logo"
+                        ]
+                    )
+                    changelogEntry(
+                        version: "v1.0.0",
+                        date: "2026-12-22",
+                        items: [
+                            "Native macOS desktop engine + multi-display & Menu Bar sync",
+                            "AVFoundation video, WebGL/Three.js & Steam Workshop PKG/MDLA scenes",
+                            "60fps cursor tracking & per-display Smart Pause"
+                        ]
+                    )
+                }
+            }
+            .frame(maxHeight: 270)
+        }
+        .padding(14)
+        .frame(width: 320)
+        .preferredColorScheme(.dark)
+    }
+
+    private func changelogEntry(version: String, date: String, items: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(version)
+                    .font(.system(size: 11.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(.white)
+                Text(date)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.white.opacity(0.45))
+            }
+            ForEach(items, id: \.self) { bullet in
+                HStack(alignment: .top, spacing: 6) {
+                    Text("•")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.white.opacity(0.45))
+                    Text(bullet)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
     @ViewBuilder

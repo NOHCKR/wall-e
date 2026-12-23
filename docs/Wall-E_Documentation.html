@@ -372,7 +372,7 @@
         <div class="hero-badges">
           <span class="pill">macOS 14+ Native</span>
           <span class="pill">Universal Binary (Apple Silicon &amp; Intel)</span>
-          <span class="pill">Version 1.1.0</span>
+          <span class="pill">Version 1.2.0</span>
         </div>
         <h1>Wall-E Documentation</h1>
         <div class="hero-sub">
@@ -432,7 +432,7 @@
   <ol>
     <li>Quit any running <strong>Wall-E</strong> from the menu bar (<kbd>&#8984;Q</kbd>), then double-click <strong><code>Wall-E.dmg</code></strong>.</li>
     <li>Drag <strong><code>Wall-E.app</code></strong> onto the <strong><code>Applications</code></strong> shortcut (choose <strong>Replace</strong> when updating).</li>
-    <li>Eject the disk image and open <strong>Wall-E</strong> from <code>/Applications</code> — verify the version badge (<code>v1.1.0</code>) in the sidebar.</li>
+    <li>Eject the disk image and open <strong>Wall-E</strong> from <code>/Applications</code> — verify the version badge (<code>v1.2.0</code>) in the sidebar (click it to view in-app release notes).</li>
     <li>On first launch, Wall-E starts the bundled interactive <em>Cosmic Nebula</em> 3D scene and appears in the top-right menu bar.</li>
   </ol>
 
@@ -859,8 +859,36 @@
     <li><strong>Moving Wall-E to a new Mac:</strong> Share <code>Wall-E.dmg</code>. If Gatekeeper blocks first launch on the destination Mac, run <code>xattr -cr /Applications/Wall-E.app</code> in Terminal and open Wall-E normally.</li>
   </ul>
 
+  <h2><span class="num">8</span> Version History (Changelog)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:14%;">Version</th>
+        <th style="width:16%;">Date</th>
+        <th>Highlights</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>v1.2.0</strong></td>
+        <td>2026-12-23</td>
+        <td>Uniform <code>16:10</code> non-overlapping cards, responsive header/sidebar/dock, <strong>Play on Lock Screen</strong> (<code>Wall-E.saver</code>), <strong>Video Random Timestamp Shuffle</strong> (<code>&#8679;&#8984;S</code>), per-card <strong>Browse Local Files</strong>, <strong>Launch at Login</strong>, and clickable in-app Changelog popover.</td>
+      </tr>
+      <tr>
+        <td><strong>v1.1.0</strong></td>
+        <td>2026-12-22</td>
+        <td>Human-readable Storage Folder, <strong>Open Storage Folder</strong> (<code>&#8984;O</code>), automatic Finder sync, Library sorting, and custom rocket-orbit app logo.</td>
+      </tr>
+      <tr>
+        <td><strong>v1.0.0</strong></td>
+        <td>2026-12-22</td>
+        <td>Initial Universal macOS release: desktop window engine, multi-display &amp; menu bar tint sync, AVFoundation video, Three.js/WebGL bridge, Steam Workshop <code>PKG/TEX/MDLA</code> unpacker + <code>project.json</code> inspector, and Smart Pause.</td>
+      </tr>
+    </tbody>
+  </table>
+
   <div class="footer-note">
-    <span>Wall-E v1.1.0 — Native macOS Live Wallpaper Engine</span>
+    <span>Wall-E v1.2.0 — Native macOS Live Wallpaper Engine</span>
     <span>Universal Binary (Apple Silicon &amp; Intel) · macOS 14+</span>
   </div>
 </body>
