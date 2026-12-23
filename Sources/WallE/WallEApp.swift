@@ -54,8 +54,11 @@ struct WallEApp: App {
 
     @ViewBuilder
     private var menuBarContent: some View {
-        Text("Wall-E v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0") · \(engine.activeWallpaperSummaryName)")
+        let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "3"
+        Text("Wall-E v\(ver) (Build \(build))")
             .font(.headline)
+        Text("Active: \(engine.activeWallpaperSummaryName)")
 
         if let reason = engine.smartPauseStatusReason {
             Text("Smart Paused (\(reason))")

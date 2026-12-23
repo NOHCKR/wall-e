@@ -5,10 +5,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 APP_NAME="Wall-E"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${SCRIPT_DIR}/Info.plist" 2>/dev/null || echo '1.1.0')"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${SCRIPT_DIR}/Info.plist" 2>/dev/null || echo '1.2.0')"
 STAGING_DIR="${SCRIPT_DIR}/.build/dmg-staging"
 APP_BUNDLE="${STAGING_DIR}/${APP_NAME}.app"
-DMG_PATH="${SCRIPT_DIR}/${APP_NAME}.dmg"
+DMG_NAME="${APP_NAME}-v${VERSION}.dmg"
+DMG_PATH="${SCRIPT_DIR}/${DMG_NAME}"
+VOL_NAME="${APP_NAME} v${VERSION}"
 
 echo "==> [1/4] Compiling Universal ${APP_NAME} v${VERSION} release binary (arm64 + x86_64)..."
 swift build -c release --triple arm64-apple-macosx14.0 ${SWIFTPM_EXTRA_FLAGS:-}
@@ -20,7 +22,7 @@ UNIVERSAL_BIN="${SCRIPT_DIR}/.build/${APP_NAME}-universal"
 lipo -create "$ARM64_BIN" "$X86_BIN" -output "$UNIVERSAL_BIN"
 
 echo "==> [2/4] Staging ${APP_NAME}.app + Universal Wall-E.saver..."
-rm -rf "$STAGING_DIR" "$DMG_PATH" "${SCRIPT_DIR}/${APP_NAME}.app"
+rm -rf "$STAGING_DIR" "${SCRIPT_DIR}/${APP_NAME}.app" "${SCRIPT_DIR}"/Wall-E*.dmg
 mkdir -p "${APP_BUNDLE}/Contents/MacOS" "${APP_BUNDLE}/Contents/Resources"
 
 cp "$UNIVERSAL_BIN" "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
@@ -68,9 +70,9 @@ FIRST LAUNCH ON ANOTHER MAC (macOS Gatekeeper)
   (Or Right-click Wall-E.app -> Open -> System Settings -> Privacy & Security -> Open Anyway.)
 EOF
 
-echo "==> [4/4] Creating compressed Wall-E.dmg..."
+echo "==> [4/4] Creating compressed ${DMG_NAME} (Volume: ${VOL_NAME})..."
 hdiutil create \
-  -volname "${APP_NAME}" \
+  -volname "${VOL_NAME}" \
   -srcfolder "$STAGING_DIR" \
   -ov \
   -format UDZO \

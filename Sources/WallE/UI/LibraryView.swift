@@ -372,19 +372,70 @@ struct LibraryView: View {
         .background(Color.black.opacity(0.20))
     }
 
+    private var appVersionString: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0"
+    }
+
+    private var appBuildNumber: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "3"
+    }
+
+    private var appArchitectureLabel: String {
+        #if arch(arm64)
+        return "Universal (Running Native Apple Silicon)"
+        #elseif arch(x86_64)
+        return "Universal (Running Native Intel x86_64)"
+        #else
+        return "Universal macOS"
+        #endif
+    }
+
     private var changelogPopoverView: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Wall-E Changelog")
-                    .font(.system(size: 13.5, weight: .bold))
-                    .foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 11) {
+            HStack(spacing: 10) {
+                Group {
+                    if let logoURL = Bundle.main.url(forResource: "logo", withExtension: "png"),
+                       let logoImg = NSImage(contentsOf: logoURL) {
+                        Image(nsImage: logoImg)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    } else {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .frame(width: 34, height: 34)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(GlassHairlineBorder(cornerRadius: 8, isEmphasized: true))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Wall-E")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                    Text("Version \(appVersionString) (Build \(appBuildNumber))")
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(Color(red: 0.56, green: 0.82, blue: 1.0))
+                }
                 Spacer()
-                Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0")")
-                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.65))
             }
 
+            // Detailed Version Metadata Card
+            VStack(spacing: 5) {
+                versionDetailRow(label: "Architecture", value: appArchitectureLabel)
+                versionDetailRow(label: "Bundle ID", value: Bundle.main.bundleIdentifier ?? "com.wall-e.app")
+                versionDetailRow(label: "Platform", value: "macOS 14.0+ Native")
+            }
+            .padding(9)
+            .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(GlassHairlineBorder(cornerRadius: 8))
+
             Divider().overlay(Color.white.opacity(0.1))
+
+            Text("CHANGELOG")
+                .font(.system(size: 9.5, weight: .bold))
+                .tracking(0.8)
+                .foregroundStyle(.white.opacity(0.42))
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 12) {
@@ -392,6 +443,8 @@ struct LibraryView: View {
                         version: "v1.2.0",
                         date: "2026-12-23",
                         items: [
+                            "Detailed version info & in-app Changelog popover",
+                            "Versioned DMG installer (Wall-E-v1.2.0.dmg)",
                             "Uniform 16:10 wallpaper cards with zero grid overlap",
                             "Play on Lock Screen via bundled Wall-E.saver plugin",
                             "Video Random Timestamp Shuffle (⇧⌘S) & Random Start",
@@ -419,11 +472,24 @@ struct LibraryView: View {
                     )
                 }
             }
-            .frame(maxHeight: 270)
+            .frame(maxHeight: 240)
         }
         .padding(14)
-        .frame(width: 320)
+        .frame(width: 340)
         .preferredColorScheme(.dark)
+    }
+
+    private func versionDetailRow(label: String, value: String) -> some View {
+        HStack {
+            Text(label)
+                .font(.system(size: 10.5))
+                .foregroundStyle(.white.opacity(0.48))
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.86))
+                .lineLimit(1)
+        }
     }
 
     private func changelogEntry(version: String, date: String, items: [String]) -> some View {

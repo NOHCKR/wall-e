@@ -8,8 +8,8 @@ A native macOS live wallpaper engine built with **Swift** (`AppKit` + `SwiftUI` 
 
 ## Install / Update via DMG (Recommended)
 1. Quit any running **Wall-E** from the menu bar (`⌘Q`).
-2. Open **[Wall-E.dmg](Wall-E.dmg)** and drag **`Wall-E.app`** into **`Applications`** (click **Replace** when updating).
-3. Launch **Wall-E** from `/Applications` — check the sidebar header or menu bar for the live version badge (`v1.2.0`, clickable for in-app release notes).
+2. Open **[Wall-E-v1.2.0.dmg](Wall-E-v1.2.0.dmg)** (mounts as **`Wall-E v1.2.0`**) and drag **`Wall-E.app`** into **`Applications`** (click **Replace** when updating).
+3. Launch **Wall-E** from `/Applications` — check the sidebar version badge (`v1.2.0`, click to view full version, build, architecture & changelog) or the menu bar (`Wall-E v1.2.0 (Build 3)`).
    - *First launch on another Mac (Gatekeeper):*
      ```bash
      xattr -cr /Applications/Wall-E.app && open /Applications/Wall-E.app
@@ -27,7 +27,7 @@ A native macOS live wallpaper engine built with **Swift** (`AppKit` + `SwiftUI` 
 - **Minimalist Frosted-Glass UI:** Native macOS vibrancy sidebar, uniform `16:10` edge-to-edge gallery cards, responsive floating glass control dock, and slide-over configurator.
 
 ## Building from Source
-- **Build Universal `Wall-E.dmg`:**
+- **Build Universal `Wall-E-v1.2.0.dmg`:**
   ```bash
   ./package-dmg.sh
   ```

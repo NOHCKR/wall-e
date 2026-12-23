@@ -384,7 +384,7 @@
       <div><span>Bundle ID</span><strong>com.wall-e.app</strong></div>
       <div><span>Stack</span><strong>Swift · AppKit · SwiftUI</strong></div>
       <div><span>Renderers</span><strong>AVFoundation · WebKit</strong></div>
-      <div><span>Installer</span><strong>Wall-E.dmg</strong></div>
+      <div><span>Installer</span><strong>Wall-E-v1.2.0.dmg</strong></div>
     </div>
   </div>
 
@@ -425,14 +425,14 @@
   <ul>
     <li><strong>Operating System:</strong> macOS 14.0 (Sonoma) or newer (fully tested on macOS Sequoia 15+).</li>
     <li><strong>Processor:</strong> Universal Binary — runs natively on both <strong>Apple Silicon (M1 / M2 / M3 / M4)</strong> and <strong>Intel (x86_64)</strong> Macs.</li>
-    <li><strong>Dependencies:</strong> None required for end users. Just install <code>Wall-E.app</code> from <code>Wall-E.dmg</code>.</li>
+    <li><strong>Dependencies:</strong> None required for end users. Just install <code>Wall-E.app</code> from <code>Wall-E-v1.2.0.dmg</code>.</li>
   </ul>
 
-  <h3>Installing / Updating via <code>Wall-E.dmg</code></h3>
+  <h3>Installing / Updating via <code>Wall-E-v1.2.0.dmg</code></h3>
   <ol>
-    <li>Quit any running <strong>Wall-E</strong> from the menu bar (<kbd>&#8984;Q</kbd>), then double-click <strong><code>Wall-E.dmg</code></strong>.</li>
+    <li>Quit any running <strong>Wall-E</strong> from the menu bar (<kbd>&#8984;Q</kbd>), then double-click <strong><code>Wall-E-v1.2.0.dmg</code></strong> (mounts as <code>Wall-E v1.2.0</code>).</li>
     <li>Drag <strong><code>Wall-E.app</code></strong> onto the <strong><code>Applications</code></strong> shortcut (choose <strong>Replace</strong> when updating).</li>
-    <li>Eject the disk image and open <strong>Wall-E</strong> from <code>/Applications</code> — verify the version badge (<code>v1.2.0</code>) in the sidebar (click it to view in-app release notes).</li>
+    <li>Eject the disk image and open <strong>Wall-E</strong> from <code>/Applications</code> — verify the version badge (<code>v1.2.0</code>) in the sidebar (click it for full version, build, architecture &amp; changelog).</li>
     <li>On first launch, Wall-E starts the bundled interactive <em>Cosmic Nebula</em> 3D scene and appears in the top-right menu bar.</li>
   </ol>
 
@@ -804,7 +804,7 @@
       <div class="card-title">Build Universal DMG Installer</div>
       <pre style="margin:5px 0 0;"><code>chmod +x package-dmg.sh
 ./package-dmg.sh</code></pre>
-      <p style="margin-top:5px;">Builds <code>arm64</code> + <code>x86_64</code> fat binary + <code>Wall-E.saver</code>, signs, outputs clean <code>Wall-E.dmg</code>.</p>
+      <p style="margin-top:5px;">Builds <code>arm64</code> + <code>x86_64</code> fat binary + <code>Wall-E.saver</code>, signs, outputs versioned <code>Wall-E-v1.2.0.dmg</code>.</p>
     </div>
   </div>
 
@@ -856,7 +856,7 @@
     <li><strong>Menu bar icon hidden on notched MacBooks:</strong> If many menu bar apps are open, macOS hides overflow icons behind the notch. Simply open <code>Wall-E.app</code> from Applications or Spotlight to summon the Library window directly.</li>
     <li><strong>No sound on video or rain scenes:</strong> Wall-E defaults to <strong>Muted</strong> so desktop audio never surprises you. Toggle <strong>Mute Audio</strong> in the menu bar or drag the volume slider in the floating glass dock to unmute.</li>
     <li><strong>Wallpaper stops animating when a full-screen window is open:</strong> This is <strong>Smart Pause</strong> saving your GPU and battery when &ge;95% of a monitor is covered. You can toggle Smart Pause anytime from the menu bar or sidebar.</li>
-    <li><strong>Moving Wall-E to a new Mac:</strong> Share <code>Wall-E.dmg</code>. If Gatekeeper blocks first launch on the destination Mac, run <code>xattr -cr /Applications/Wall-E.app</code> in Terminal and open Wall-E normally.</li>
+    <li><strong>Moving Wall-E to a new Mac:</strong> Share <code>Wall-E-v1.2.0.dmg</code>. If Gatekeeper blocks first launch on the destination Mac, run <code>xattr -cr /Applications/Wall-E.app</code> in Terminal and open Wall-E normally.</li>
   </ul>
 
   <h2><span class="num">8</span> Version History (Changelog)</h2>

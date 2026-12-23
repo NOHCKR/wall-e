@@ -4,7 +4,7 @@ All notable changes to **Wall-E** are documented in this file.
 
 ## [1.2.0] — 2026-12-23
 ### Added
-- **In-App Release Notes Popover:** Click the `v1.2.0` version badge in the Library sidebar to view the latest changelog directly inside Wall-E.
+- **In-App Version Details & Changelog Popover:** Click the `v1.2.0` badge in the Library sidebar to inspect exact Version, Build number, Architecture (`Apple Silicon` / `Intel`), Bundle ID, and full release notes directly inside Wall-E (version + build also shown in the Menu Bar).
 - **Play on Lock Screen (`Wall-E.saver`):** Native Universal (`arm64` + `x86_64`) macOS Screen Saver / Lock Screen plugin bundled inside `Wall-E.app` with automatic wallpaper & `project.json` syncing.
 - **Video Random Timestamp Shuffle & Random Start:** One-click shuffle button in the floating dock (`⇧⌘S`) and **Random Start Timestamp** toggle so video wallpapers can start at random moments (`5%–88%` duration) instead of `0:00`.
 - **Per-Wallpaper Local File Browser:** Hover any card (`folder` icon), right-click → **Browse Local Files…**, or click **Browse Files** in the Configure inspector to open its local folder in Finder.
@@ -15,7 +15,7 @@ All notable changes to **Wall-E** are documented in this file.
 - **Responsive Header, Sidebar & Dock:** Added clipped gallery scrolling, a scrollable sidebar middle section, and `ViewThatFits` adaptive top bar and floating control dock to eliminate UI overlap at any window size.
 
 ### Changed
-- **Clean Repository & Single DMG Installer:** Standardized installer output to a single Universal `Wall-E.dmg` at the repo root (staged inside `.build/dmg-staging/` with no stray root `Wall-E.app`), and moved documentation cleanly into `docs/Wall-E_Documentation.pdf`.
+- **Clean Repository & Versioned DMG Installer:** Standardized installer output to a single Universal `Wall-E-v1.2.0.dmg` (mounted volume named `Wall-E v1.2.0`, staged inside `.build/dmg-staging/` with no stray root `Wall-E.app`), and moved documentation cleanly into `docs/Wall-E_Documentation.pdf`.
 
 ---
 
