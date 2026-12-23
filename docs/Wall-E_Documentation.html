@@ -372,7 +372,7 @@
         <div class="hero-badges">
           <span class="pill">macOS 14+ Native</span>
           <span class="pill">Universal Binary (Apple Silicon &amp; Intel)</span>
-          <span class="pill">Version 1.0.0</span>
+          <span class="pill">Version 1.1.0</span>
         </div>
         <h1>Wall-E Documentation</h1>
         <div class="hero-sub">
@@ -384,7 +384,7 @@
       <div><span>Bundle ID</span><strong>com.wall-e.app</strong></div>
       <div><span>Stack</span><strong>Swift · AppKit · SwiftUI</strong></div>
       <div><span>Renderers</span><strong>AVFoundation · WebKit</strong></div>
-      <div><span>Installer</span><strong>Wall-E-1.0.0.dmg</strong></div>
+      <div><span>Installer</span><strong>Wall-E.dmg</strong></div>
     </div>
   </div>
 
@@ -425,15 +425,15 @@
   <ul>
     <li><strong>Operating System:</strong> macOS 14.0 (Sonoma) or newer (fully tested on macOS Sequoia 15+).</li>
     <li><strong>Processor:</strong> Universal Binary — runs natively on both <strong>Apple Silicon (M1 / M2 / M3 / M4)</strong> and <strong>Intel (x86_64)</strong> Macs.</li>
-    <li><strong>Dependencies:</strong> None required for end users. Just install <code>Wall-E.app</code> from <code>Wall-E-1.0.0.dmg</code>.</li>
+    <li><strong>Dependencies:</strong> None required for end users. Just install <code>Wall-E.app</code> from <code>Wall-E.dmg</code>.</li>
   </ul>
 
-  <h3>Installing via <code>Wall-E-1.0.0.dmg</code></h3>
+  <h3>Installing / Updating via <code>Wall-E.dmg</code></h3>
   <ol>
-    <li>Double-click <strong><code>Wall-E-1.0.0.dmg</code></strong> on any Mac to mount the installer volume.</li>
-    <li>Drag <strong><code>Wall-E.app</code></strong> onto the <strong><code>Applications</code></strong> folder shortcut inside the disk image.</li>
-    <li>Eject the disk image and open <strong>Wall-E</strong> from <code>/Applications</code> (or Spotlight).</li>
-    <li>On first launch, Wall-E automatically starts the bundled interactive <em>Cosmic Nebula</em> 3D wallpaper and places its sparkles icon in the top-right macOS menu bar.</li>
+    <li>Quit any running <strong>Wall-E</strong> from the menu bar (<kbd>&#8984;Q</kbd>), then double-click <strong><code>Wall-E.dmg</code></strong>.</li>
+    <li>Drag <strong><code>Wall-E.app</code></strong> onto the <strong><code>Applications</code></strong> shortcut (choose <strong>Replace</strong> when updating).</li>
+    <li>Eject the disk image and open <strong>Wall-E</strong> from <code>/Applications</code> — verify the version badge (<code>v1.1.0</code>) in the sidebar.</li>
+    <li>On first launch, Wall-E starts the bundled interactive <em>Cosmic Nebula</em> 3D scene and appears in the top-right menu bar.</li>
   </ol>
 
   <div class="callout callout-warn">
@@ -804,7 +804,7 @@
       <div class="card-title">Build Universal DMG Installer</div>
       <pre style="margin:5px 0 0;"><code>chmod +x package-dmg.sh
 ./package-dmg.sh</code></pre>
-      <p style="margin-top:5px;">Builds <code>arm64</code> + <code>x86_64</code> fat binary with <code>lipo</code>, signs <code>Wall-E.app</code>, outputs <code>Wall-E-1.0.0.dmg</code>.</p>
+      <p style="margin-top:5px;">Builds <code>arm64</code> + <code>x86_64</code> fat binary + <code>Wall-E.saver</code>, signs, outputs clean <code>Wall-E.dmg</code>.</p>
     </div>
   </div>
 
@@ -856,11 +856,11 @@
     <li><strong>Menu bar icon hidden on notched MacBooks:</strong> If many menu bar apps are open, macOS hides overflow icons behind the notch. Simply open <code>Wall-E.app</code> from Applications or Spotlight to summon the Library window directly.</li>
     <li><strong>No sound on video or rain scenes:</strong> Wall-E defaults to <strong>Muted</strong> so desktop audio never surprises you. Toggle <strong>Mute Audio</strong> in the menu bar or drag the volume slider in the floating glass dock to unmute.</li>
     <li><strong>Wallpaper stops animating when a full-screen window is open:</strong> This is <strong>Smart Pause</strong> saving your GPU and battery when &ge;95% of a monitor is covered. You can toggle Smart Pause anytime from the menu bar or sidebar.</li>
-    <li><strong>Moving Wall-E to a new Mac:</strong> Share <code>Wall-E-1.0.0.dmg</code>. If Gatekeeper blocks first launch on the destination Mac, run <code>xattr -cr /Applications/Wall-E.app</code> in Terminal and open Wall-E normally.</li>
+    <li><strong>Moving Wall-E to a new Mac:</strong> Share <code>Wall-E.dmg</code>. If Gatekeeper blocks first launch on the destination Mac, run <code>xattr -cr /Applications/Wall-E.app</code> in Terminal and open Wall-E normally.</li>
   </ul>
 
   <div class="footer-note">
-    <span>Wall-E v1.0.0 — Native macOS Live Wallpaper Engine</span>
+    <span>Wall-E v1.1.0 — Native macOS Live Wallpaper Engine</span>
     <span>Universal Binary (Apple Silicon &amp; Intel) · macOS 14+</span>
   </div>
 </body>

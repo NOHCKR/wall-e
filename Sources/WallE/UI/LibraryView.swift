@@ -194,9 +194,17 @@ struct LibraryView: View {
                 .shadow(color: .black.opacity(0.35), radius: 5, y: 2)
 
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Wall-E")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.white)
+                    HStack(spacing: 5) {
+                        Text("Wall-E")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.white)
+                        Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0")")
+                            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.45))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1.5)
+                            .background(Color.white.opacity(0.08), in: Capsule())
+                    }
                     liveStatusPill
                 }
 
